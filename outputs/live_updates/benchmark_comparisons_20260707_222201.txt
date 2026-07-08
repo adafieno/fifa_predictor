@@ -1,0 +1,17 @@
+Benchmark Comparisons
+=====================
+Match input: benchmark_match_level_summary_20260707_221837.csv
+Advancement input: benchmark_advancement_summary_20260707_221837.csv
+
+Match-level (our model vs Elo baselines)
+-----------------------------------------
+      phase                            comparison  our_accuracy  baseline_accuracy  accuracy_delta_our_minus_baseline  our_log_loss  baseline_log_loss  log_loss_delta_our_minus_baseline  our_brier  baseline_brier  brier_delta_our_minus_baseline  our_rps  baseline_rps  rps_delta_our_minus_baseline  our_score_l1_mae  our_exact_score_hit_rate
+      group our_model_vs_elo_probability_baseline      0.666667           0.666667                           0.000000      0.800164           0.862776                          -0.062612   0.472007        0.481123                       -0.009116 0.133615      0.140035                     -0.006421          1.972222                  0.069444
+      group    our_model_vs_elo_hardpick_baseline      0.666667           0.680556                          -0.013889      0.800164           8.826576                          -8.026412   0.472007        0.638889                       -0.166882 0.133615      0.187500                     -0.053885          1.972222                  0.069444
+round_of_32 our_model_vs_elo_probability_baseline      0.687500           0.812500                          -0.125000      0.749396           0.794547                          -0.045151   0.430633        0.446812                       -0.016179 0.134968      0.150632                     -0.015664          1.500000                  0.187500
+round_of_32    our_model_vs_elo_hardpick_baseline      0.687500           0.687500                           0.000000      0.749396           8.634694                          -7.885298   0.430633        0.625000                       -0.194367 0.134968      0.156250                     -0.021282          1.500000                  0.187500
+
+Advancement-level (our model vs Elo baseline)
+----------------------------------------------
+      phase  our_winner_accuracy  elo_winner_accuracy  winner_accuracy_delta_our_minus_elo  our_advance_log_loss  elo_advance_log_loss  advance_log_loss_delta_our_minus_elo  our_advance_brier  elo_advance_brier  advance_brier_delta_our_minus_elo
+round_of_32               0.6875               0.9375                                -0.25              0.469282              0.494755                             -0.025473           0.155107           0.160879                          -0.005772
