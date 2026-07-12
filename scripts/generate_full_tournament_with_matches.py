@@ -1533,6 +1533,125 @@ def render_phase_analysis_html(metric):
 """
 
 
+def render_tournament_summary_html(phase_metrics, current_phase):
+    """Render a full tournament summary and all-up analysis block for the final tab."""
+    phase_order = [
+        'group',
+        'round_of_32',
+        'round_of_16',
+        'quarter_finals',
+        'semi_finals',
+        'final',
+    ]
+
+    rows = []
+    completed_phase_labels = []
+    total_result_hits = 0.0
+    total_result_matches = 0
+    total_advance_hits = 0
+    total_advance_teams = 0
+    total_score_l1 = 0.0
+    total_exact_hits = 0.0
+    total_score_matches = 0
+
+    best_phase = None
+    worst_phase = None
+
+    for key in phase_order:
+        metric = phase_metrics.get(key)
+        if metric is None:
+            continue
+
+        if metric['result_accuracy'] is None:
+            result_text = 'N/A'
+        else:
+            result_text = f"{metric['result_accuracy']:.1%} ({metric['result_count']} matches)"
+            completed_phase_labels.append(metric['title'])
+            total_result_hits += metric['result_accuracy'] * metric['result_count']
+            total_result_matches += metric['result_count']
+
+            if best_phase is None or metric['result_accuracy'] > best_phase['result_accuracy']:
+                best_phase = metric
+            if worst_phase is None or metric['result_accuracy'] < worst_phase['result_accuracy']:
+                worst_phase = metric
+
+        if metric['advance_accuracy'] is None:
+            advance_text = 'N/A'
+        else:
+            advance_text = (
+                f"{metric['advance_accuracy']:.1%} "
+                f"({metric['advance_hits']}/{metric['advance_total']})"
+            )
+            total_advance_hits += int(metric['advance_hits'])
+            total_advance_teams += int(metric['advance_total'])
+
+        if metric['score_l1'] is None:
+            score_text = 'N/A'
+        else:
+            score_text = f"L1 {metric['score_l1']:.2f} | exact {metric['score_exact']:.1%}"
+            total_score_l1 += metric['score_l1'] * metric['score_count']
+            total_exact_hits += metric['score_exact'] * metric['score_count']
+            total_score_matches += metric['score_count']
+
+        rows.append(
+            f"<tr><td>{metric['title']}</td><td>{result_text}</td><td>{advance_text}</td><td>{score_text}</td></tr>"
+        )
+
+    overall_result_text = 'N/A'
+    if total_result_matches:
+        overall_result_text = f"{(total_result_hits / total_result_matches):.1%} across {total_result_matches} completed matches"
+
+    overall_advance_text = 'N/A'
+    if total_advance_teams:
+        overall_advance_text = f"{(total_advance_hits / total_advance_teams):.1%} across {total_advance_teams} advancement slots"
+
+    overall_score_text = 'N/A'
+    if total_score_matches:
+        overall_score_text = (
+            f"L1 MAE {(total_score_l1 / total_score_matches):.2f} goals | "
+            f"exact-score hit {(total_exact_hits / total_score_matches):.1%}"
+        )
+
+    completed_text = ', '.join(completed_phase_labels) if completed_phase_labels else 'No completed phases yet'
+    strongest_text = 'N/A'
+    if best_phase is not None:
+        strongest_text = f"{best_phase['title']} at {best_phase['result_accuracy']:.1%} result accuracy"
+    weakest_text = 'N/A'
+    if worst_phase is not None:
+        weakest_text = f"{worst_phase['title']} at {worst_phase['result_accuracy']:.1%} result accuracy"
+
+    summary_rows_html = ''.join(rows)
+
+    return f"""
+            <div class=\"phase-analysis tournament-summary\">
+                <div class=\"phase-analysis-title\">Tournament Summary</div>
+                <div class=\"phase-analysis-grid\">
+                    <div class=\"phase-metric\"><span class=\"phase-metric-label\">Current Phase</span><span class=\"phase-metric-value\">{current_phase}</span></div>
+                    <div class=\"phase-metric\"><span class=\"phase-metric-label\">Completed Phases</span><span class=\"phase-metric-value\">{completed_text}</span></div>
+                    <div class=\"phase-metric\"><span class=\"phase-metric-label\">All-Up Result Accuracy</span><span class=\"phase-metric-value\">{overall_result_text}</span></div>
+                    <div class=\"phase-metric\"><span class=\"phase-metric-label\">All-Up Teams Moving On Accuracy</span><span class=\"phase-metric-value\">{overall_advance_text}</span></div>
+                    <div class=\"phase-metric\"><span class=\"phase-metric-label\">All-Up Score Closeness</span><span class=\"phase-metric-value\">{overall_score_text}</span></div>
+                    <div class=\"phase-metric\"><span class=\"phase-metric-label\">Phase Spread</span><span class=\"phase-metric-value\">Best: {strongest_text}<br>Weakest: {weakest_text}</span></div>
+                </div>
+                <div class=\"summary-table-wrap\">
+                    <table class=\"summary-table\">
+                        <thead>
+                            <tr>
+                                <th>Phase</th>
+                                <th>Result Accuracy</th>
+                                <th>Teams Moving On Accuracy</th>
+                                <th>Score Closeness</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {summary_rows_html}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+"""
+
+
 def render_knockout_match_card(result, original_names):
     """Render a knockout match using the same rich card style as group-stage cards."""
     team1 = result['team1']
@@ -2507,6 +2626,7 @@ r16_analysis_html = render_phase_analysis_html(phase_metrics.get('round_of_16'))
 qf_analysis_html = render_phase_analysis_html(phase_metrics.get('quarter_finals'))
 sf_analysis_html = render_phase_analysis_html(phase_metrics.get('semi_finals'))
 final_analysis_html = render_phase_analysis_html(phase_metrics.get('final'))
+tournament_summary_html = render_tournament_summary_html(phase_metrics, current_phase)
 
 html_content = f"""<!DOCTYPE html>
 <html lang="en">
@@ -2667,6 +2787,43 @@ html_content = f"""<!DOCTYPE html>
             font-size: 0.96em;
             font-weight: 600;
             color: #0f172a;
+        }}
+
+        .tournament-summary {{
+            margin-top: 20px;
+        }}
+
+        .summary-table-wrap {{
+            margin-top: 16px;
+            overflow-x: auto;
+        }}
+
+        .summary-table {{
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+        }}
+
+        .summary-table th,
+        .summary-table td {{
+            padding: 12px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: top;
+        }}
+
+        .summary-table th {{
+            background: #eff6ff;
+            color: #1e3a8a;
+            font-size: 0.82em;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }}
+
+        .summary-table tr:last-child td {{
+            border-bottom: none;
         }}
         
         .match-card {{
@@ -3722,6 +3879,7 @@ html_content += f"""                                <img src="{get_flag_url(orig
                     </div>
                 </div>
             </div>
+            {tournament_summary_html}
         </div>
         
         <div class="model-info">

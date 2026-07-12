@@ -158,6 +158,43 @@
             font-weight: 600;
             color: #0f172a;
         }
+
+        .tournament-summary {
+            margin-top: 20px;
+        }
+
+        .summary-table-wrap {
+            margin-top: 16px;
+            overflow-x: auto;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .summary-table th,
+        .summary-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .summary-table th {
+            background: #eff6ff;
+            color: #1e3a8a;
+            font-size: 0.82em;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .summary-table tr:last-child td {
+            border-bottom: none;
+        }
         
         .match-card {
             background: #f8f9fa;
@@ -764,7 +801,7 @@
             <h1>⚽ FIFA World Cup 2026</h1>
             <div class="subtitle">Complete Tournament Predictions</div>
             <div class="subtitle">© 2026 Paco Da Fieno</div>
-            <div style="margin-top: 10px; opacity: 0.85;">Generated: July 07, 2026 at 09:51 PM ET</div>
+            <div style="margin-top: 10px; opacity: 0.85;">Generated: July 12, 2026 at 08:52 AM ET</div>
         </div>
         
         <!-- Tab Navigation -->
@@ -9080,19 +9117,19 @@
             <div class="phase-analysis">
                 <div class="phase-analysis-title">Quarter-Finals Analysis</div>
                 <div class="phase-analysis-grid">
-                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">N/A (no completed actual matches yet)</span></div>
-                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">N/A (next-phase actual participants unavailable)</span></div>
-                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">N/A (final scores unavailable)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">75.0% (4 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">75.0% (3/4 predicted teams matched; 4 known actual teams)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 0.75 goals | exact-score hit 50.0% (4 matches)</span></div>
                 </div>
             </div>
 
             <div class="knockout-stage">
                 <div class="knockout-matches">
 
-                <div class="match-card pending">
+                <div class="match-card completed-wrong">
                     <div class="match-topline">
-                        <div class="status-pill pending">Pending</div>
-                        <div class="chip-row"><span class="metric-chip warn">Outcome: Pending</span><span class="metric-chip">Confidence: 39.4%</span><span class="metric-chip warn">Score quality: pending</span></div>
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row"><span class="metric-chip bad">Outcome: Wrong</span><span class="metric-chip">Confidence: 39.4%</span><span class="metric-chip">Score L1: 2</span><span class="metric-chip warn">Bracket uses actual winner</span></div>
                     </div>
                     <div class="match-teams">
                         <div class="match-cell left">
@@ -9105,7 +9142,7 @@
                             <div class="center-score-stack">
                                 <div class="center-score-line">
                                     <span class="label">Actual</span>
-                                    <span class="score-badge">TBD</span>
+                                    <span class="score-badge">0 &ndash; 2</span>
                                 </div>
                                 <div class="center-score-line">
                                     <span class="label">Predicted</span>
@@ -9129,7 +9166,7 @@
                                 <div class="rail-seg-home" style="width: 30.30%;"></div>
                                 <div class="rail-seg-draw" style="width: 39.40%;"></div>
                                 <div class="rail-seg-away" style="width: 30.30%;"></div>
-                                
+                                <div class="actual-marker" style="left: 84.85%;" title="Actual outcome marker"></div>
                             </div>
                             <div class="rail-legend">
                                 <span>Morocco: 30.3%</span>
@@ -9140,21 +9177,21 @@
 
                         <div class="compare-lane">
                             <div class="compare-label">Actual</div>
-                            <div class="compare-score">Outcome: Pending</div>
+                            <div class="compare-score">Outcome: France (30.3%)</div>
                             <div class="score-lens">
                                 <div class="score-row actual-main">
                                     <span>Actual</span>
                                     <div class="score-track">
                                         <div class="score-bar-home" style="width: 0.00%;"></div>
-                                        <div class="score-bar-away" style="width: 0.00%;"></div>
+                                        <div class="score-bar-away" style="width: 100.00%;"></div>
                                     </div>
-                                    <span>TBD</span>
+                                    <span>0-2</span>
                                 </div>
                                 <div class="score-row pred-main">
                                     <span>Pred</span>
                                     <div class="score-track">
-                                        <div class="score-bar-home" style="width: 100.00%;"></div>
-                                        <div class="score-bar-away" style="width: 100.00%;"></div>
+                                        <div class="score-bar-home" style="width: 50.00%;"></div>
+                                        <div class="score-bar-away" style="width: 50.00%;"></div>
                                     </div>
                                     <span>1-1 PEN</span>
                                 </div>
@@ -9164,15 +9201,15 @@
 
                     <div class="match-footer">
                         <div class="match-explanation">🏁 Predicted to advance: Morocco</div>
-                        <div class="match-explanation">➡️ Bracket advances: Morocco</div>
+                        <div class="match-explanation">➡️ Bracket advances: France</div>
                         <div class="match-explanation">💡 Elo: 1797 vs 1871 (Δ-74) | Closely matched teams, high draw probability</div>
                     </div>
                 </div>
 
-                <div class="match-card pending">
+                <div class="match-card completed-correct">
                     <div class="match-topline">
-                        <div class="status-pill pending">Pending</div>
-                        <div class="chip-row"><span class="metric-chip warn">Outcome: Pending</span><span class="metric-chip">Confidence: 55.4%</span><span class="metric-chip warn">Score quality: pending</span></div>
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row"><span class="metric-chip good">Outcome: Correct</span><span class="metric-chip">Confidence: 55.4%</span><span class="metric-chip">Score L1: 0</span></div>
                     </div>
                     <div class="match-teams">
                         <div class="match-cell left">
@@ -9185,7 +9222,7 @@
                             <div class="center-score-stack">
                                 <div class="center-score-line">
                                     <span class="label">Actual</span>
-                                    <span class="score-badge">TBD</span>
+                                    <span class="score-badge">2 &ndash; 1</span>
                                 </div>
                                 <div class="center-score-line">
                                     <span class="label">Predicted</span>
@@ -9209,7 +9246,7 @@
                                 <div class="rail-seg-home" style="width: 55.40%;"></div>
                                 <div class="rail-seg-draw" style="width: 35.70%;"></div>
                                 <div class="rail-seg-away" style="width: 8.90%;"></div>
-                                
+                                <div class="actual-marker" style="left: 27.70%;" title="Actual outcome marker"></div>
                             </div>
                             <div class="rail-legend">
                                 <span>Spain: 55.4%</span>
@@ -9220,15 +9257,15 @@
 
                         <div class="compare-lane">
                             <div class="compare-label">Actual</div>
-                            <div class="compare-score">Outcome: Pending</div>
+                            <div class="compare-score">Outcome: Spain (55.4%)</div>
                             <div class="score-lens">
                                 <div class="score-row actual-main">
                                     <span>Actual</span>
                                     <div class="score-track">
-                                        <div class="score-bar-home" style="width: 0.00%;"></div>
-                                        <div class="score-bar-away" style="width: 0.00%;"></div>
+                                        <div class="score-bar-home" style="width: 100.00%;"></div>
+                                        <div class="score-bar-away" style="width: 50.00%;"></div>
                                     </div>
-                                    <span>TBD</span>
+                                    <span>2-1</span>
                                 </div>
                                 <div class="score-row pred-main">
                                     <span>Pred</span>
@@ -9249,10 +9286,10 @@
                     </div>
                 </div>
 
-                <div class="match-card pending">
+                <div class="match-card completed-correct">
                     <div class="match-topline">
-                        <div class="status-pill pending">Pending</div>
-                        <div class="chip-row"><span class="metric-chip warn">Outcome: Pending</span><span class="metric-chip">Confidence: 52.5%</span><span class="metric-chip warn">Score quality: pending</span></div>
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row"><span class="metric-chip good">Outcome: Correct</span><span class="metric-chip">Confidence: 52.5%</span><span class="metric-chip">Score L1: 0</span></div>
                     </div>
                     <div class="match-teams">
                         <div class="match-cell left">
@@ -9265,7 +9302,7 @@
                             <div class="center-score-stack">
                                 <div class="center-score-line">
                                     <span class="label">Actual</span>
-                                    <span class="score-badge">TBD</span>
+                                    <span class="score-badge">1 &ndash; 2</span>
                                 </div>
                                 <div class="center-score-line">
                                     <span class="label">Predicted</span>
@@ -9289,7 +9326,7 @@
                                 <div class="rail-seg-home" style="width: 25.11%;"></div>
                                 <div class="rail-seg-draw" style="width: 22.38%;"></div>
                                 <div class="rail-seg-away" style="width: 52.51%;"></div>
-                                
+                                <div class="actual-marker" style="left: 73.74%;" title="Actual outcome marker"></div>
                             </div>
                             <div class="rail-legend">
                                 <span>Norway: 25.1%</span>
@@ -9300,15 +9337,15 @@
 
                         <div class="compare-lane">
                             <div class="compare-label">Actual</div>
-                            <div class="compare-score">Outcome: Pending</div>
+                            <div class="compare-score">Outcome: England (AET) (52.5%)</div>
                             <div class="score-lens">
                                 <div class="score-row actual-main">
                                     <span>Actual</span>
                                     <div class="score-track">
-                                        <div class="score-bar-home" style="width: 0.00%;"></div>
-                                        <div class="score-bar-away" style="width: 0.00%;"></div>
+                                        <div class="score-bar-home" style="width: 50.00%;"></div>
+                                        <div class="score-bar-away" style="width: 100.00%;"></div>
                                     </div>
-                                    <span>TBD</span>
+                                    <span>1-2</span>
                                 </div>
                                 <div class="score-row pred-main">
                                     <span>Pred</span>
@@ -9329,10 +9366,10 @@
                     </div>
                 </div>
 
-                <div class="match-card pending">
+                <div class="match-card completed-correct">
                     <div class="match-topline">
-                        <div class="status-pill pending">Pending</div>
-                        <div class="chip-row"><span class="metric-chip warn">Outcome: Pending</span><span class="metric-chip">Confidence: 65.5%</span><span class="metric-chip warn">Score quality: pending</span></div>
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row"><span class="metric-chip good">Outcome: Correct</span><span class="metric-chip">Confidence: 65.5%</span><span class="metric-chip">Score L1: 1</span></div>
                     </div>
                     <div class="match-teams">
                         <div class="match-cell left">
@@ -9345,7 +9382,7 @@
                             <div class="center-score-stack">
                                 <div class="center-score-line">
                                     <span class="label">Actual</span>
-                                    <span class="score-badge">TBD</span>
+                                    <span class="score-badge">3 &ndash; 1</span>
                                 </div>
                                 <div class="center-score-line">
                                     <span class="label">Predicted</span>
@@ -9369,7 +9406,7 @@
                                 <div class="rail-seg-home" style="width: 65.48%;"></div>
                                 <div class="rail-seg-draw" style="width: 27.01%;"></div>
                                 <div class="rail-seg-away" style="width: 7.51%;"></div>
-                                
+                                <div class="actual-marker" style="left: 32.74%;" title="Actual outcome marker"></div>
                             </div>
                             <div class="rail-legend">
                                 <span>Argentina: 65.5%</span>
@@ -9380,21 +9417,21 @@
 
                         <div class="compare-lane">
                             <div class="compare-label">Actual</div>
-                            <div class="compare-score">Outcome: Pending</div>
+                            <div class="compare-score">Outcome: Argentina (AET) (65.5%)</div>
                             <div class="score-lens">
                                 <div class="score-row actual-main">
                                     <span>Actual</span>
                                     <div class="score-track">
-                                        <div class="score-bar-home" style="width: 0.00%;"></div>
-                                        <div class="score-bar-away" style="width: 0.00%;"></div>
+                                        <div class="score-bar-home" style="width: 100.00%;"></div>
+                                        <div class="score-bar-away" style="width: 33.33%;"></div>
                                     </div>
-                                    <span>TBD</span>
+                                    <span>3-1</span>
                                 </div>
                                 <div class="score-row pred-main">
                                     <span>Pred</span>
                                     <div class="score-track">
-                                        <div class="score-bar-home" style="width: 100.00%;"></div>
-                                        <div class="score-bar-away" style="width: 50.00%;"></div>
+                                        <div class="score-bar-home" style="width: 66.67%;"></div>
+                                        <div class="score-bar-away" style="width: 33.33%;"></div>
                                     </div>
                                     <span>2-1</span>
                                 </div>
@@ -9431,13 +9468,13 @@
                 <div class="match-card pending">
                     <div class="match-topline">
                         <div class="status-pill pending">Pending</div>
-                        <div class="chip-row"><span class="metric-chip warn">Outcome: Pending</span><span class="metric-chip">Confidence: 26.0%</span><span class="metric-chip warn">Score quality: pending</span></div>
+                        <div class="chip-row"><span class="metric-chip warn">Outcome: Pending</span><span class="metric-chip">Confidence: 50.0%</span><span class="metric-chip warn">Score quality: pending</span></div>
                     </div>
                     <div class="match-teams">
                         <div class="match-cell left">
                             <div class="team-box">
-                                <img src="https://flagcdn.com/48x36/ma.png" alt="Morocco" class="team-flag" onerror="this.style.display='none'">
-                                <span>Morocco</span>
+                                <img src="https://flagcdn.com/48x36/fr.png" alt="France" class="team-flag" onerror="this.style.display='none'">
+                                <span>France</span>
                             </div>
                         </div>
                         <div class="match-cell center">
@@ -9448,7 +9485,7 @@
                                 </div>
                                 <div class="center-score-line">
                                     <span class="label">Predicted</span>
-                                    <span class="score-badge predicted">1 &ndash; 1</span>
+                                    <span class="score-badge predicted">2 &ndash; 1</span>
                                 </div>
                             </div>
                         </div>
@@ -9463,17 +9500,17 @@
                     <div class="compare-grid">
                         <div class="compare-lane">
                             <div class="compare-label">Prediction</div>
-                            <div class="compare-score">Outcome: Draw (26.0%) (PEN: Morocco)</div>
+                            <div class="compare-score">Outcome: France (50.0%)</div>
                             <div class="probability-rail">
-                                <div class="rail-seg-home" style="width: 37.23%;"></div>
-                                <div class="rail-seg-draw" style="width: 26.00%;"></div>
-                                <div class="rail-seg-away" style="width: 36.77%;"></div>
+                                <div class="rail-seg-home" style="width: 49.96%;"></div>
+                                <div class="rail-seg-draw" style="width: 18.67%;"></div>
+                                <div class="rail-seg-away" style="width: 31.37%;"></div>
                                 
                             </div>
                             <div class="rail-legend">
-                                <span>Morocco: 37.2%</span>
-                                <span>Draw: 26.0%</span>
-                                <span>Spain: 36.8%</span>
+                                <span>France: 50.0%</span>
+                                <span>Draw: 18.7%</span>
+                                <span>Spain: 31.4%</span>
                             </div>
                         </div>
 
@@ -9493,18 +9530,18 @@
                                     <span>Pred</span>
                                     <div class="score-track">
                                         <div class="score-bar-home" style="width: 100.00%;"></div>
-                                        <div class="score-bar-away" style="width: 100.00%;"></div>
+                                        <div class="score-bar-away" style="width: 50.00%;"></div>
                                     </div>
-                                    <span>1-1 PEN</span>
+                                    <span>2-1</span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="match-footer">
-                        <div class="match-explanation">🏁 Predicted to advance: Morocco</div>
-                        <div class="match-explanation">➡️ Bracket advances: Morocco</div>
-                        <div class="match-explanation">💡 Elo: 1797 vs 1852 (Δ-55)</div>
+                        <div class="match-explanation">🏁 Predicted to advance: France</div>
+                        <div class="match-explanation">➡️ Bracket advances: France</div>
+                        <div class="match-explanation">💡 Elo: 1871 vs 1852 (Δ+19)</div>
                     </div>
                 </div>
 
@@ -9607,10 +9644,10 @@
             <div class="champion-banner">
                 <h2>🏆 Predicted Champion</h2>
                 <div class="champion-team">
-                    <img src="https://flagcdn.com/48x36/ar.png" alt="Argentina" class="champion-flag" onerror="this.style.display='none'">
-                    <span>Argentina</span>
+                    <img src="https://flagcdn.com/48x36/fr.png" alt="France" class="champion-flag" onerror="this.style.display='none'">
+                    <span>France</span>
                 </div>
-                <div style="font-size: 1.2em; opacity: 0.9;">Probability: 57.7%</div>
+                <div style="font-size: 1.2em; opacity: 0.9;">Probability: 55.0%</div>
             </div>
             
             <div class="podium">
@@ -9618,16 +9655,16 @@
                     <div class="podium-medal">🥇</div>
                     <div style="font-size: 1.2em; font-weight: 700; color: #FFD700;">Champion</div>
                     <div class="podium-team">
-                        <img src="https://flagcdn.com/48x36/ar.png" alt="Argentina" class="podium-flag" onerror="this.style.display='none'">
-                        <span>Argentina</span>
+                        <img src="https://flagcdn.com/48x36/fr.png" alt="France" class="podium-flag" onerror="this.style.display='none'">
+                        <span>France</span>
                     </div>
                 </div>
                 <div class="podium-place second">
                     <div class="podium-medal">🥈</div>
                     <div style="font-size: 1.2em; font-weight: 700; color: #C0C0C0;">Runner-up</div>
                     <div class="podium-team">
-                        <img src="https://flagcdn.com/48x36/ma.png" alt="Morocco" class="podium-flag" onerror="this.style.display='none'">
-                        <span>Morocco</span>
+                        <img src="https://flagcdn.com/48x36/ar.png" alt="Argentina" class="podium-flag" onerror="this.style.display='none'">
+                        <span>Argentina</span>
                     </div>
                 </div>
                 <div class="podium-place third">
@@ -9648,24 +9685,24 @@
                 <div class="knockout-matches">
                     <div class="knockout-match final">
                         <div class="knockout-teams">
-                            <div class="knockout-team ">
-                                <img src="https://flagcdn.com/48x36/ma.png" alt="Morocco" class="knockout-flag" onerror="this.style.display='none'">
-                                <span>Morocco</span>
-                            </div>
-                            <span class="score-badge">1 &ndash; 2</span>
                             <div class="knockout-team winner">
+                                <img src="https://flagcdn.com/48x36/fr.png" alt="France" class="knockout-flag" onerror="this.style.display='none'">
+                                <span>France</span>
+                            </div>
+                            <span class="score-badge">1 &ndash; 1</span>
+                            <div class="knockout-team ">
                                 <img src="https://flagcdn.com/48x36/ar.png" alt="Argentina" class="knockout-flag" onerror="this.style.display='none'">
                                 <span>Argentina</span>
                             </div>
                         </div>
                         <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
                             <div class="probabilities">
-                                <span class="prob-item prob-team1"><strong>Morocco:</strong> 29.4%</span>
-                                <span class="prob-item prob-draw"><strong>Draw:</strong> 30.5%</span>
-                                <span class="prob-item prob-team2 picked"><strong>Argentina:</strong> 40.1%</span>
+                                <span class="prob-item prob-team1"><strong>France:</strong> 43.1%</span>
+                                <span class="prob-item prob-draw picked"><strong>Draw:</strong> 21.7%</span>
+                                <span class="prob-item prob-team2"><strong>Argentina:</strong> 35.2%</span>
                             </div>
-                            <div class="winner-indicator">🏆 Champion: Argentina (57.7%)</div>
-                            <div class="match-explanation" style="font-size: 0.85em; opacity: 0.75;">💡 Elo: 1797 vs 1895 (Δ-98) | Closely matched teams, high draw probability</div>
+                            <div class="winner-indicator">🏆 Champion: France (55.0%)</div>
+                            <div class="match-explanation" style="font-size: 0.85em; opacity: 0.75;">💡 Elo: 1871 vs 1895 (Δ-24)</div>
                         </div>
                     </div>
                     
@@ -9693,11 +9730,39 @@
                     </div>
                 </div>
             </div>
+            
+            <div class="phase-analysis tournament-summary">
+                <div class="phase-analysis-title">Tournament Summary</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">Current Phase</span><span class="phase-metric-value">semi_finals</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">Completed Phases</span><span class="phase-metric-value">Group Stage, Round of 32, Round of 16, Quarter-Finals</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">All-Up Result Accuracy</span><span class="phase-metric-value">66.0% across 100 completed matches</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">All-Up Teams Moving On Accuracy</span><span class="phase-metric-value">81.7% across 60 advancement slots</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">All-Up Score Closeness</span><span class="phase-metric-value">L1 MAE 1.91 goals | exact-score hit 10.0%</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">Phase Spread</span><span class="phase-metric-value">Best: Quarter-Finals at 75.0% result accuracy<br>Weakest: Round of 16 at 62.5% result accuracy</span></div>
+                </div>
+                <div class="summary-table-wrap">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Phase</th>
+                                <th>Result Accuracy</th>
+                                <th>Teams Moving On Accuracy</th>
+                                <th>Score Closeness</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Group Stage</td><td>65.3% (72 matches)</td><td>93.8% (30/32)</td><td>L1 1.97 | exact 6.9%</td></tr><tr><td>Round of 32</td><td>68.8% (16 matches)</td><td>68.8% (11/16)</td><td>L1 1.50 | exact 18.8%</td></tr><tr><td>Round of 16</td><td>62.5% (8 matches)</td><td>62.5% (5/8)</td><td>L1 2.75 | exact 0.0%</td></tr><tr><td>Quarter-Finals</td><td>75.0% (4 matches)</td><td>75.0% (3/4)</td><td>L1 0.75 | exact 50.0%</td></tr><tr><td>Semi-Finals</td><td>N/A</td><td>N/A</td><td>N/A</td></tr><tr><td>Final</td><td>N/A</td><td>N/A</td><td>N/A</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
         
         <div class="model-info">
             <h3>About These Predictions</h3>
-            <p>Current phase context: quarter_finals</p>
+            <p>Current phase context: semi_finals</p>
             <p>Machine learning models trained on historical World Cup data</p>
             <p>v5 Model: FIFA Elo + Coach Performance + Team Cohesion</p>
             <p>Tie-break Model: 5 features including penalty shootout statistics</p>
