@@ -128,6 +128,32 @@ Artifacts are written to `outputs/historical_backtests/run_<timestamp>_<mode>/`:
 - `wc_backtest_summary.html`
 - `wc_backtest_summary.csv`
 
+### One-command historical quality pipeline
+
+Builds snapshots, validates quality gates, runs baseline variants, and writes a comparison report:
+
+```powershell
+python scripts/run_historical_quality_pipeline.py --mode loto
+```
+
+International fallback priors are enabled by default and will auto-fetch full historical intl results when needed to improve pre-2010 coverage.
+
+To disable that behavior:
+
+```powershell
+python scripts/run_historical_quality_pipeline.py --mode loto --no-auto-fetch-intl-history
+```
+
+Notes:
+- Snapshot validation now uses latest snapshot per tournament year (`--latest-per-year`) to avoid stale-file false failures.
+- Snapshot builder supports international fallback priors (`stats_source=intl_fallback`) when pre-cutoff WC matches are missing.
+
+Outputs include:
+- `comparison_summary.csv`
+- `comparison_summary.json`
+- `comparison_summary.html`
+- `pipeline_manifest.json`
+
 Group-phase display mode:
 
 ```powershell

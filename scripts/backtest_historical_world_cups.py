@@ -12,6 +12,8 @@ Two backtest modes:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 from datetime import datetime
 from math import exp, sqrt
 from pathlib import Path
@@ -43,6 +45,64 @@ WC_AVG_GF = 1.335
 N_EFFECTIVE = 50.0
 K_SD = 1.0
 MIN_DRAW_PROB = 0.18
+
+SNAPSHOT_REQUIRED_COLUMNS = [
+    "team_name",
+    "snapshot_year",
+    "snapshot_cutoff_date",
+    "imputed_flag",
+    "data_confidence_score",
+]
+
+
+def _sha256_file(path: Path) -> str:
+    hasher = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(8192), b""):
+            hasher.update(chunk)
+    return hasher.hexdigest()
+
+
+def _validate_snapshot_file(path: Path, min_cov: float, max_imp: float) -> List[str]:
+    errors: List[str] = []
+    df = pd.read_parquet(path)
+
+    for col in SNAPSHOT_REQUIRED_COLUMNS:
+        if col not in df.columns:
+            errors.append(f"{path.name}: missing required column {col}")
+
+    if errors:
+        return errors
+
+    n_rows = len(df)
+    n_unique = df["team_name"].nunique(dropna=True)
+    coverage = (n_unique / n_rows) if n_rows else 1.0
+    if coverage < min_cov:
+        errors.append(f"{path.name}: low team coverage {coverage:.3f} < {min_cov:.3f}")
+
+    imputed_pct = float(df["imputed_flag"].fillna(1).astype(float).mean()) if n_rows else 0.0
+    if imputed_pct > max_imp:
+        errors.append(f"{path.name}: imputed ratio {imputed_pct:.3f} > {max_imp:.3f}")
+
+    if "max_observation_date" in df.columns:
+        cutoff = pd.to_datetime(df["snapshot_cutoff_date"], errors="coerce")
+        observed = pd.to_datetime(df["max_observation_date"], errors="coerce")
+        bad = (observed.notna()) & (cutoff.notna()) & (observed > cutoff)
+        if bad.any():
+            errors.append(
+                f"{path.name}: leakage check failed for {int(bad.sum())} rows "
+                "(max_observation_date > snapshot_cutoff_date)"
+            )
+
+    conf = pd.to_numeric(df["data_confidence_score"], errors="coerce")
+    if conf.isna().any():
+        errors.append(f"{path.name}: data_confidence_score contains NaN")
+    else:
+        out_of_range = ((conf < 0.0) | (conf > 1.0)).sum()
+        if out_of_range:
+            errors.append(f"{path.name}: data_confidence_score out of [0,1] for {int(out_of_range)} rows")
+
+    return errors
 
 
 def _safe_stage_weight(stage: str) -> float:
@@ -832,6 +892,28 @@ def parse_args() -> argparse.Namespace:
         help="Optional path to a specific team-features parquet file. If omitted, latest team_features_*.parquet is used.",
     )
     parser.add_argument(
+        "--snapshot-dir",
+        default=None,
+        help="Optional directory containing team_features_snapshot_<year>_*.parquet files to use per test year.",
+    )
+    parser.add_argument(
+        "--require-valid-snapshots",
+        action="store_true",
+        help="Fail run if selected per-year snapshot does not pass leakage/coverage validation.",
+    )
+    parser.add_argument(
+        "--snapshot-min-team-coverage",
+        type=float,
+        default=0.98,
+        help="Minimum team coverage threshold used when --require-valid-snapshots is enabled.",
+    )
+    parser.add_argument(
+        "--snapshot-max-imputed-pct",
+        type=float,
+        default=0.30,
+        help="Maximum imputed ratio threshold used when --require-valid-snapshots is enabled.",
+    )
+    parser.add_argument(
         "--fold-safe-cohesion",
         action="store_true",
         help="Use fold-safe cohesion computed from training-period-only match history for each test year.",
@@ -863,8 +945,8 @@ def main() -> None:
 
     matches_df = pd.read_parquet(bronze_files[-1])
     teams_df = pd.read_parquet(team_file)
-    cohesion_lookup = _build_cohesion_lookup(teams_df)
-    goal_stats_lookup = _build_goal_stats_lookup(teams_df)
+    default_cohesion_lookup = _build_cohesion_lookup(teams_df)
+    default_goal_stats_lookup = _build_goal_stats_lookup(teams_df)
 
     prepared = _prepare_matches(matches_df, group_only=(not args.all_stages))
     available_years = sorted(int(y) for y in prepared["year"].unique())
@@ -894,13 +976,52 @@ def main() -> None:
     print(f"Years: {selected_years}")
     print(f"Cohesion mode: {'fold_safe' if args.fold_safe_cohesion else 'static'}")
     print(f"Team features file: {team_file}")
+    if args.snapshot_dir:
+        print(f"Snapshot dir: {args.snapshot_dir}")
+        print(f"Require valid snapshots: {args.require_valid_snapshots}")
+        if args.require_valid_snapshots:
+            print(
+                "Snapshot thresholds: "
+                f"coverage>={args.snapshot_min_team_coverage:.2f}, "
+                f"imputed<={args.snapshot_max_imputed_pct:.2f}"
+            )
     print(f"Output dir: {output_dir}")
 
     all_metrics: List[dict] = []
     year_results: Dict[int, Tuple[dict, pd.DataFrame]] = {}
+    selected_snapshot_files: Dict[int, str] = {}
 
     for year in selected_years:
         print(f"\n--- Evaluating {year} ---")
+
+        cohesion_lookup = default_cohesion_lookup
+        goal_stats_lookup = default_goal_stats_lookup
+
+        if args.snapshot_dir:
+            snapshot_files = sorted(Path(args.snapshot_dir).glob(f"team_features_snapshot_{year}_*.parquet"))
+            if snapshot_files:
+                chosen_snapshot = snapshot_files[-1]
+                selected_snapshot_files[year] = str(chosen_snapshot)
+
+                if args.require_valid_snapshots:
+                    snapshot_errors = _validate_snapshot_file(
+                        chosen_snapshot,
+                        min_cov=args.snapshot_min_team_coverage,
+                        max_imp=args.snapshot_max_imputed_pct,
+                    )
+                    if snapshot_errors:
+                        raise ValueError(
+                            "Snapshot validation failed for "
+                            f"{chosen_snapshot.name}: " + " | ".join(snapshot_errors)
+                        )
+
+                snap_df = pd.read_parquet(chosen_snapshot)
+                cohesion_lookup = _build_cohesion_lookup(snap_df)
+                goal_stats_lookup = _build_goal_stats_lookup(snap_df)
+                print(f"  Using snapshot: {chosen_snapshot.name}")
+            else:
+                print(f"  ⚠ No snapshot found for {year}; falling back to base team features")
+
         metrics, details_df = _evaluate_year(
             prepared,
             cohesion_lookup,
@@ -948,6 +1069,43 @@ def main() -> None:
     root_combined_path = Path(args.root_html_output)
     root_combined_path.write_text(combined_html, encoding="utf-8")
 
+    # Persist run manifest for reproducibility and git-traceable audits.
+    manifest = {
+        "created_at": datetime.now().isoformat(),
+        "script": "scripts/backtest_historical_world_cups.py",
+        "params": {
+            "mode": args.mode,
+            "years": selected_years,
+            "all_stages": args.all_stages,
+            "team_features_file": str(team_file),
+            "snapshot_dir": args.snapshot_dir,
+            "require_valid_snapshots": args.require_valid_snapshots,
+            "snapshot_min_team_coverage": args.snapshot_min_team_coverage,
+            "snapshot_max_imputed_pct": args.snapshot_max_imputed_pct,
+            "fold_safe_cohesion": args.fold_safe_cohesion,
+            "root_html_output": str(root_combined_path),
+        },
+        "inputs": {
+            "historical_matches_file": str(bronze_files[-1]),
+            "historical_matches_sha256": _sha256_file(bronze_files[-1]),
+            "team_features_file": str(team_file),
+            "team_features_sha256": _sha256_file(team_file),
+            "selected_snapshot_files": selected_snapshot_files,
+            "selected_snapshot_sha256": {
+                str(year): _sha256_file(Path(path)) for year, path in selected_snapshot_files.items()
+            },
+        },
+        "outputs": {
+            "summary_html": str(summary_path),
+            "summary_csv": str(summary_csv_path),
+            "combined_html_run": str(combined_run_path),
+            "combined_html_root": str(root_combined_path),
+        },
+    }
+
+    manifest_path = output_dir / "run_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
     print("\n" + "=" * 90)
     print("BACKTEST COMPLETE")
     print("=" * 90)
@@ -955,6 +1113,7 @@ def main() -> None:
     print(f"Summary CSV:  {summary_csv_path}")
     print(f"Combined HTML (run): {combined_run_path}")
     print(f"Combined HTML (root): {root_combined_path}")
+    print(f"Run manifest: {manifest_path}")
 
 
 if __name__ == "__main__":

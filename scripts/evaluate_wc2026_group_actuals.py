@@ -11,6 +11,7 @@ Outputs:
 
 from __future__ import annotations
 
+import argparse
 from datetime import datetime
 from pathlib import Path
 import sys
@@ -117,6 +118,19 @@ def brier_multiclass(y_true: np.ndarray, y_prob: np.ndarray) -> float:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Evaluate WC2026 group-stage predictions against completed actuals.")
+    parser.add_argument(
+        "--model-path",
+        default=None,
+        help="Explicit model path to evaluate. If omitted, selects latest non-ondemand v5 model by default.",
+    )
+    parser.add_argument(
+        "--allow-ondemand-model",
+        action="store_true",
+        help="Allow auto-selecting an on-demand model if no non-ondemand model exists.",
+    )
+    args = parser.parse_args()
+
     if not ACTUALS_CSV.exists():
         raise FileNotFoundError(f"Actuals file not found: {ACTUALS_CSV}")
 
@@ -130,8 +144,29 @@ def main() -> None:
     if completed.empty:
         raise ValueError("No completed matches found in actuals file")
 
-    v5_models = sorted(Path("models/saved").glob("wc2026_predictor_v5_*.pkl"))
-    latest_v5 = str(v5_models[-1]) if v5_models else None
+    latest_v5 = None
+    selected_ondemand = False
+
+    if args.model_path:
+        latest_v5 = str(Path(args.model_path))
+        selected_ondemand = "_ondemand_" in Path(latest_v5).name
+    else:
+        v5_models = sorted(Path("models/saved").glob("wc2026_predictor_v5_*.pkl"))
+        if v5_models:
+            non_ondemand = [p for p in v5_models if "_ondemand_" not in p.name]
+            if non_ondemand:
+                latest_v5 = str(non_ondemand[-1])
+            elif args.allow_ondemand_model:
+                latest_v5 = str(v5_models[-1])
+                selected_ondemand = True
+
+    if latest_v5 is None:
+        raise FileNotFoundError(
+            "No suitable v5 model found. Provide --model-path or add a non-ondemand model, "
+            "or pass --allow-ondemand-model to evaluate on-demand models."
+        )
+
+    selected_ondemand = selected_ondemand or ("_ondemand_" in Path(latest_v5).name)
 
     service = WC2026PredictionService(model_path=latest_v5, use_v5=True)
 
@@ -233,6 +268,8 @@ def main() -> None:
         "# WC2026 Group Stage Actual Evaluation (as of 2026-06-27)",
         "",
         f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+        f"Model: {Path(latest_v5).name}",
+        f"On-demand model selected: {selected_ondemand}",
         f"Completed matches evaluated: {len(y_true)}",
         "",
         "## Metrics",
@@ -273,6 +310,8 @@ def main() -> None:
     REPORT_MD.write_text("\n".join(report_lines), encoding="utf-8")
 
     print(f"Completed matches evaluated: {len(y_true)}")
+    print(f"Model used: {Path(latest_v5).name}")
+    print(f"On-demand model selected: {selected_ondemand}")
     print(f"Model accuracy: {acc_model:.3f}")
     print(f"Model log loss: {ll_model:.3f}")
     print(f"Model multiclass Brier: {brier_model:.3f}")
