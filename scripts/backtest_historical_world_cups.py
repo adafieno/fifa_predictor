@@ -108,6 +108,51 @@ def _build_cohesion_lookup(teams_df: pd.DataFrame) -> Dict[str, float]:
     return {k: float(v) if pd.notna(v) else 0.5 for k, v in lookup.items()}
 
 
+def _build_fold_safe_cohesion_lookup(
+    train_df: pd.DataFrame,
+    fallback_lookup: Dict[str, float],
+) -> Dict[str, float]:
+    """
+    Build cohesion scores from training-period-only match outcomes.
+
+    This avoids using a static modern cohesion snapshot for historical folds.
+    cohesion = clip(0.25 + 0.55*points_per_game_norm + 0.20*draw_rate, 0.20, 0.95)
+    """
+    teams = sorted(set(train_df["team_1"]).union(set(train_df["team_2"])))
+    rows = []
+
+    for team in teams:
+        t1 = train_df[train_df["team_1"] == team]
+        t2 = train_df[train_df["team_2"] == team]
+        mp = len(t1) + len(t2)
+        if mp == 0:
+            continue
+
+        wins = int((t1["outcome_team1"] == "Win").sum() + (t2["outcome_team1"] == "Loss").sum())
+        draws = int((t1["outcome_team1"] == "Draw").sum() + (t2["outcome_team1"] == "Draw").sum())
+        points = wins * 3 + draws
+        ppg = points / mp
+        draw_rate = draws / mp
+
+        rows.append({"team_name": team, "ppg": float(ppg), "draw_rate": float(draw_rate)})
+
+    if not rows:
+        return fallback_lookup.copy()
+
+    stats = pd.DataFrame(rows)
+    ppg_min = float(stats["ppg"].min())
+    ppg_max = float(stats["ppg"].max())
+    denom = (ppg_max - ppg_min) if (ppg_max - ppg_min) > 1e-9 else 1.0
+    stats["ppg_norm"] = (stats["ppg"] - ppg_min) / denom
+    stats["cohesion"] = (0.25 + 0.55 * stats["ppg_norm"] + 0.20 * stats["draw_rate"]).clip(0.20, 0.95)
+
+    fold_lookup = fallback_lookup.copy()
+    for _, row in stats.iterrows():
+        fold_lookup[row["team_name"]] = float(row["cohesion"])
+
+    return fold_lookup
+
+
 def _build_goal_stats_lookup(teams_df: pd.DataFrame) -> Dict[str, Dict[str, float]]:
     required = {"team_name", "avg_goals_for", "avg_goals_against"}
     if not required.issubset(teams_df.columns):
@@ -207,6 +252,7 @@ def _evaluate_year(
     goal_stats_lookup: Dict[str, Dict[str, float]],
     test_year: int,
     mode: str,
+    use_fold_safe_cohesion: bool = False,
 ) -> Tuple[dict, pd.DataFrame]:
     if mode == "rolling":
         train_df = all_matches_df[all_matches_df["year"] < test_year].copy()
@@ -220,7 +266,13 @@ def _evaluate_year(
     if test_df.empty:
         raise ValueError(f"No test matches found for year {test_year}")
 
-    x_train, y_train, elo_state = _extract_train_features(train_df, cohesion_lookup)
+    fold_cohesion_lookup = (
+        _build_fold_safe_cohesion_lookup(train_df, cohesion_lookup)
+        if use_fold_safe_cohesion
+        else cohesion_lookup
+    )
+
+    x_train, y_train, elo_state = _extract_train_features(train_df, fold_cohesion_lookup)
 
     scaler = StandardScaler()
     x_train_scaled = scaler.fit_transform(x_train)
@@ -248,8 +300,8 @@ def _evaluate_year(
         r2 = elo_state.get(team2, 1500.0)
         elo_diff = r1 - r2
 
-        c1 = cohesion_lookup.get(team1, 0.5)
-        c2 = cohesion_lookup.get(team2, 0.5)
+        c1 = fold_cohesion_lookup.get(team1, 0.5)
+        c2 = fold_cohesion_lookup.get(team2, 0.5)
         cohesion_diff = c1 - c2
 
         x_test = np.array([[elo_diff, cohesion_diff]])
@@ -333,6 +385,7 @@ def _evaluate_year(
     metrics = {
         "year": int(test_year),
         "mode": mode,
+        "cohesion_mode": "fold_safe" if use_fold_safe_cohesion else "static",
         "n_matches": int(len(test_df)),
         "train_matches": int(len(train_df)),
         "accuracy": float(accuracy_score(y_true_arr, y_pred_arr)),
@@ -358,6 +411,7 @@ def _render_year_html(metrics: dict, details_df: pd.DataFrame) -> str:
     summary_rows = "".join(
         [
             f"<tr><td>Mode</td><td>{metrics['mode']}</td></tr>",
+            f"<tr><td>Cohesion Mode</td><td>{metrics.get('cohesion_mode', 'static')}</td></tr>",
             f"<tr><td>Train Matches</td><td>{metrics['train_matches']}</td></tr>",
             f"<tr><td>Test Matches</td><td>{metrics['n_matches']}</td></tr>",
             f"<tr><td>Accuracy</td><td>{metrics['accuracy']:.3f}</td></tr>",
@@ -557,72 +611,74 @@ def _render_summary_html(summary_df: pd.DataFrame, mode: str) -> str:
 
 
 def _render_combined_html(
-        summary_df: pd.DataFrame,
-        mode: str,
-        year_results: Dict[int, Tuple[dict, pd.DataFrame]],
-        team_file: Path,
-        generated_at: str,
+    summary_df: pd.DataFrame,
+    mode: str,
+    year_results: Dict[int, Tuple[dict, pd.DataFrame]],
+    team_file: Path,
+    generated_at: str,
 ) -> str:
-        summary_rows = ""
-        for _, row in summary_df.sort_values("year").iterrows():
-                summary_rows += (
-                        "<tr>"
-                        f"<td>{int(row['year'])}</td>"
-                        f"<td>{int(row['train_matches'])}</td>"
-                        f"<td>{int(row['n_matches'])}</td>"
-                        f"<td>{row['accuracy']:.3f}</td>"
-                        f"<td>{row['log_loss']:.3f}</td>"
-                        f"<td>{row['brier']:.3f}</td>"
-                        f"<td>{row['draw_recall']:.3f}</td>"
-                        f"<td>{row['score_l1']:.3f}</td>"
-                        f"<td>{row['score_exact']:.1%}</td>"
-                        "</tr>"
-                )
+    cohesion_mode = summary_df["cohesion_mode"].iloc[0] if "cohesion_mode" in summary_df.columns else "static"
 
-        year_tabs = ""
-        year_panels = ""
+    summary_rows = ""
+    for _, row in summary_df.sort_values("year").iterrows():
+        summary_rows += (
+            "<tr>"
+            f"<td>{int(row['year'])}</td>"
+            f"<td>{int(row['train_matches'])}</td>"
+            f"<td>{int(row['n_matches'])}</td>"
+            f"<td>{row['accuracy']:.3f}</td>"
+            f"<td>{row['log_loss']:.3f}</td>"
+            f"<td>{row['brier']:.3f}</td>"
+            f"<td>{row['draw_recall']:.3f}</td>"
+            f"<td>{row['score_l1']:.3f}</td>"
+            f"<td>{row['score_exact']:.1%}</td>"
+            "</tr>"
+        )
 
-        for year in sorted(year_results):
-                metrics, details_df = year_results[year]
-                tab_id = f"year-{year}"
-                year_tabs += f"<button class='tab-btn' onclick=\"openTab('{tab_id}')\">{year}</button>"
+    year_tabs = ""
+    year_panels = ""
 
-                cm = metrics["confusion_matrix"]
-                labels = ["Loss", "Draw", "Win"]
-                cm_rows = ""
-                for i, row in enumerate(cm):
-                        cm_rows += "<tr>" + f"<th>{labels[i]}</th>" + "".join(f"<td>{v}</td>" for v in row) + "</tr>"
+    for year in sorted(year_results):
+        metrics, details_df = year_results[year]
+        tab_id = f"year-{year}"
+        year_tabs += f"<button class='tab-btn' onclick=\"openTab('{tab_id}')\">{year}</button>"
 
-                match_rows = ""
-                for _, r in details_df.iterrows():
-                        pred_score = "-"
-                        actual_score = "-"
-                        score_l1 = "-"
-                        if pd.notna(r.get("pred_score_1")) and pd.notna(r.get("pred_score_2")):
-                                pred_score = f"{int(r['pred_score_1'])}-{int(r['pred_score_2'])}"
-                        if pd.notna(r.get("actual_score_1")) and pd.notna(r.get("actual_score_2")):
-                                actual_score = f"{int(r['actual_score_1'])}-{int(r['actual_score_2'])}"
-                        if pd.notna(r.get("score_l1")):
-                                score_l1 = f"{float(r['score_l1']):.3f}"
-                        row_class = "ok" if int(r.get("correct", 0)) == 1 else "bad"
-                        match_rows += (
-                                f"<tr class='{row_class}'>"
-                                f"<td>{r['date']}</td>"
-                                f"<td>{r['stage']}</td>"
-                                f"<td>{r['team_1']}</td>"
-                                f"<td>{r['team_2']}</td>"
-                                f"<td>{r['actual']}</td>"
-                                f"<td>{r['predicted']}</td>"
-                                f"<td>{r['p_loss']:.3f}</td>"
-                                f"<td>{r['p_draw']:.3f}</td>"
-                                f"<td>{r['p_win']:.3f}</td>"
-                                f"<td>{pred_score}</td>"
-                                f"<td>{actual_score}</td>"
-                                f"<td>{score_l1}</td>"
-                                "</tr>"
-                        )
+        cm = metrics["confusion_matrix"]
+        labels = ["Loss", "Draw", "Win"]
+        cm_rows = ""
+        for i, row in enumerate(cm):
+            cm_rows += "<tr>" + f"<th>{labels[i]}</th>" + "".join(f"<td>{v}</td>" for v in row) + "</tr>"
 
-                year_panels += f"""
+        match_rows = ""
+        for _, r in details_df.iterrows():
+            pred_score = "-"
+            actual_score = "-"
+            score_l1 = "-"
+            if pd.notna(r.get("pred_score_1")) and pd.notna(r.get("pred_score_2")):
+                pred_score = f"{int(r['pred_score_1'])}-{int(r['pred_score_2'])}"
+            if pd.notna(r.get("actual_score_1")) and pd.notna(r.get("actual_score_2")):
+                actual_score = f"{int(r['actual_score_1'])}-{int(r['actual_score_2'])}"
+            if pd.notna(r.get("score_l1")):
+                score_l1 = f"{float(r['score_l1']):.3f}"
+            row_class = "ok" if int(r.get("correct", 0)) == 1 else "bad"
+            match_rows += (
+                f"<tr class='{row_class}'>"
+                f"<td>{r['date']}</td>"
+                f"<td>{r['stage']}</td>"
+                f"<td>{r['team_1']}</td>"
+                f"<td>{r['team_2']}</td>"
+                f"<td>{r['actual']}</td>"
+                f"<td>{r['predicted']}</td>"
+                f"<td>{r['p_loss']:.3f}</td>"
+                f"<td>{r['p_draw']:.3f}</td>"
+                f"<td>{r['p_win']:.3f}</td>"
+                f"<td>{pred_score}</td>"
+                f"<td>{actual_score}</td>"
+                f"<td>{score_l1}</td>"
+                "</tr>"
+            )
+
+        year_panels += f"""
                 <section id=\"{tab_id}\" class=\"tab-panel\">
                     <div class=\"cards\">
                         <div class=\"card\">
@@ -662,7 +718,7 @@ def _render_combined_html(
                 </section>
                 """
 
-        return f"""<!DOCTYPE html>
+    return f"""<!DOCTYPE html>
 <html lang=\"en\">
 <head>
     <meta charset=\"UTF-8\" />
@@ -704,7 +760,7 @@ def _render_combined_html(
 <body>
     <h1>Historical World Cups - Combined Backtest Dashboard</h1>
     <div class=\"meta\">
-        Mode: {mode} | Generated: {generated_at} | Team Features: {team_file.name}
+        Mode: {mode} | Cohesion: {cohesion_mode} | Generated: {generated_at} | Team Features: {team_file.name}
     </div>
 
     <div class=\"tabs\">
@@ -776,6 +832,11 @@ def parse_args() -> argparse.Namespace:
         help="Optional path to a specific team-features parquet file. If omitted, latest team_features_*.parquet is used.",
     )
     parser.add_argument(
+        "--fold-safe-cohesion",
+        action="store_true",
+        help="Use fold-safe cohesion computed from training-period-only match history for each test year.",
+    )
+    parser.add_argument(
         "--root-html-output",
         default="wc_historical_backtests.html",
         help="Root-level combined dashboard HTML output path.",
@@ -831,6 +892,7 @@ def main() -> None:
     print(f"Mode: {args.mode}")
     print(f"Stages: {'all' if args.all_stages else 'group only'}")
     print(f"Years: {selected_years}")
+    print(f"Cohesion mode: {'fold_safe' if args.fold_safe_cohesion else 'static'}")
     print(f"Team features file: {team_file}")
     print(f"Output dir: {output_dir}")
 
@@ -845,6 +907,7 @@ def main() -> None:
             goal_stats_lookup,
             test_year=year,
             mode=args.mode,
+            use_fold_safe_cohesion=args.fold_safe_cohesion,
         )
         all_metrics.append(metrics)
         year_results[year] = (metrics, details_df)
