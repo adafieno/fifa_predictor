@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA World Cup 2018 - Complete Predictions</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #5f7ae6 0%, #5f4bb1 100%); min-height: 100vh; padding: 20px; color: #1f2937; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { text-align: center; color: white; margin-bottom: 24px; padding: 24px; background: rgba(255,255,255,0.15); backdrop-filter: blur(12px); border-radius: 16px; border: 1px solid rgba(255,255,255,0.3); }
+        .header h1 { font-size: 2.2em; margin-bottom: 8px; }
+        .header .subtitle { opacity: 0.95; }
+        .tab-nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+        .tab-button { background: rgba(255,255,255,0.2); color: white; border: 2px solid rgba(255,255,255,0.3); padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+        .tab-button.active { background: white; color: #5f7ae6; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .phase-analysis { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.16); }
+        .phase-analysis-title { font-size: 1.1em; font-weight: 700; margin-bottom: 10px; color: #0f172a; }
+        .phase-analysis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+        .phase-metric { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+        .phase-metric-label { display: block; font-size: 0.76em; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        .phase-metric-value { font-size: 0.96em; font-weight: 600; color: #0f172a; }
+        .phase-section { display: grid; gap: 12px; }
+        .standings-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+        .group-standings { background:#fff; border-radius:12px; padding:12px; box-shadow: 0 6px 16px rgba(0,0,0,0.14); }
+        .group-standings h3 { margin-bottom:8px; color:#334155; }
+        .group-standings table { width:100%; border-collapse: collapse; }
+        .group-standings th, .group-standings td { border:1px solid #e2e8f0; padding:6px 8px; font-size:0.86em; text-align:left; }
+        .group-standings th { background:#eff6ff; color:#1e3a8a; }
+        .group-standings tr.qualified td { background:#dcfce7; }
+        .group-standings tr.third td { background:#fef3c7; }
+        .group-standings tr.eliminated td { background:#fee2e2; }
+        .match-card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 6px 16px rgba(0,0,0,0.14); border-left: 4px solid #64748b; }
+        .match-card.completed-correct { border-left-color: #16a34a; }
+        .match-card.completed-wrong { border-left-color: #dc2626; }
+        .match-topline { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+        .status-pill { font-size: 0.76em; font-weight: 700; border-radius: 999px; padding: 4px 10px; text-transform: uppercase; background: #dcfce7; color: #166534; }
+        .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+        .metric-chip { font-size: 0.74em; font-weight: 700; border-radius: 8px; padding: 4px 8px; background: #e2e8f0; color: #1e293b; }
+        .metric-chip.good { background: #dcfce7; color: #166534; }
+        .metric-chip.bad { background: #fee2e2; color: #991b1b; }
+        .metric-chip.warn { background: #fef3c7; color: #92400e; }
+        .match-teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .match-team { font-weight: 700; }
+        .match-score { font-size: 0.9em; font-weight: 700; color: #1d4ed8; }
+        .prob-row { display: flex; gap: 10px; font-size: 0.85em; color: #334155; margin-bottom: 8px; }
+        .match-footer { display: flex; gap: 14px; flex-wrap: wrap; border-top: 1px solid #e2e8f0; padding-top: 8px; font-size: 0.82em; color: #475569; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>FIFA World Cup 2018</h1>
+            <div class="subtitle">Complete Historical Predictions</div>
+            <div class="subtitle">Mode: loto | Nowcasting: enabled (every 1 match)</div>
+            <div class="subtitle" style="margin-top:8px;">Accuracy 32.8% | Log Loss 1.097 | Draw Recall 0.000 | Score L1 2.30</div>
+            <div class="subtitle" style="margin-top:8px;">Generated: 2026-07-13 11:39:30</div>
+        </div>
+
+        <div class="tab-nav">
+            <button class="tab-button active" onclick="showTab('group-standings-2018', this)">Standings</button><button class="tab-button " onclick="showTab('group-2018', this)">Group Stage</button><button class="tab-button " onclick="showTab('round_of_16-2018', this)">Round of 16</button><button class="tab-button " onclick="showTab('quarter_final-2018', this)">Quarter-Finals</button><button class="tab-button " onclick="showTab('semi_final-2018', this)">Semi-Finals</button><button class="tab-button " onclick="showTab('third_place-2018', this)">Third Place</button><button class="tab-button " onclick="showTab('final-2018', this)">Final</button>
+        </div>
+
+        
+        <div id="group-standings-2018" class="tab-content active">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Group Standings Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">Teams Moving On Accuracy</span><span class="phase-metric-value">56.2% (9/16 predicted teams matched actual qualifiers)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">Rule</span><span class="phase-metric-value">Top 2 inferred qualifiers per group</span></div>
+                </div>
+            </div>
+            <div class="standings-grid">
+            <div class="group-standings">
+                <h3>Group A</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Croatia</td><td>9</td><td>6</td><td>7</td><td>2</td></tr><tr class='qualified'><td>2</td><td>Argentina</td><td>4</td><td>-2</td><td>3</td><td>1</td></tr><tr class='third'><td>3</td><td>Nigeria</td><td>3</td><td>-1</td><td>3</td><td>3</td></tr><tr class='eliminated'><td>4</td><td>Iceland</td><td>1</td><td>-3</td><td>2</td><td>4</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group B</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>France</td><td>7</td><td>2</td><td>3</td><td>2</td></tr><tr class='qualified'><td>2</td><td>Denmark</td><td>5</td><td>1</td><td>2</td><td>4</td></tr><tr class='third'><td>3</td><td>Peru</td><td>3</td><td>0</td><td>2</td><td>3</td></tr><tr class='eliminated'><td>4</td><td>Australia</td><td>1</td><td>-3</td><td>2</td><td>1</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group C</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Belgium</td><td>9</td><td>7</td><td>9</td><td>4</td></tr><tr class='qualified'><td>2</td><td>England</td><td>6</td><td>5</td><td>8</td><td>3</td></tr><tr class='third'><td>3</td><td>Tunisia</td><td>3</td><td>-3</td><td>5</td><td>1</td></tr><tr class='eliminated'><td>4</td><td>Panama</td><td>0</td><td>-9</td><td>2</td><td>2</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group D</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Brazil</td><td>7</td><td>4</td><td>5</td><td>2</td></tr><tr class='qualified'><td>2</td><td>Switzerland</td><td>5</td><td>1</td><td>5</td><td>1</td></tr><tr class='third'><td>3</td><td>Serbia</td><td>3</td><td>-2</td><td>2</td><td>4</td></tr><tr class='eliminated'><td>4</td><td>Costa Rica</td><td>1</td><td>-3</td><td>2</td><td>3</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group E</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Colombia</td><td>6</td><td>3</td><td>5</td><td>1</td></tr><tr class='qualified'><td>2</td><td>Japan</td><td>4</td><td>0</td><td>4</td><td>3</td></tr><tr class='third'><td>3</td><td>Senegal</td><td>4</td><td>0</td><td>4</td><td>2</td></tr><tr class='eliminated'><td>4</td><td>Poland</td><td>3</td><td>-3</td><td>2</td><td>4</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group F</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Uruguay</td><td>9</td><td>5</td><td>5</td><td>2</td></tr><tr class='qualified'><td>2</td><td>Russia</td><td>6</td><td>4</td><td>8</td><td>4</td></tr><tr class='third'><td>3</td><td>Saudi Arabia</td><td>3</td><td>-5</td><td>2</td><td>3</td></tr><tr class='eliminated'><td>4</td><td>Egypt</td><td>0</td><td>-4</td><td>2</td><td>1</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group G</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Sweden</td><td>6</td><td>3</td><td>5</td><td>3</td></tr><tr class='qualified'><td>2</td><td>Mexico</td><td>6</td><td>-1</td><td>3</td><td>1</td></tr><tr class='third'><td>3</td><td>South Korea</td><td>3</td><td>0</td><td>3</td><td>4</td></tr><tr class='eliminated'><td>4</td><td>Germany</td><td>3</td><td>-2</td><td>2</td><td>2</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group H</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Spain</td><td>5</td><td>1</td><td>6</td><td>1</td></tr><tr class='qualified'><td>2</td><td>Portugal</td><td>5</td><td>1</td><td>5</td><td>3</td></tr><tr class='third'><td>3</td><td>Iran</td><td>4</td><td>0</td><td>2</td><td>4</td></tr><tr class='eliminated'><td>4</td><td>Morocco</td><td>1</td><td>-2</td><td>2</td><td>2</td></tr>
+                </table>
+            </div>
+            </div>
+        </div>
+        
+        <div id="group-2018" class="tab-content ">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Group Stage Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">33.3% (48 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">56.2% (9/16 predicted teams matched actual qualifiers)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 2.19 goals | exact-score hit 2.1% (48 matches)</span></div>
+                </div>
+            </div>
+            <div class="phase-section">
+                
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 39.4%</span>
+                            <span class="metric-chip">Surprise: 1.34 bits</span>
+                            <span class="metric-chip">Score L1: 5</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Russia</div>
+                        <div class="match-score">Pred 1-1 | Actual 5-0</div>
+                        <div class="match-team">Saudi Arabia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Russia</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.394</span>
+                        <span>P(D): 0.211</span>
+                        <span>P(W): 0.394</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-14</div>
+                        <div>🏁 Predicted to advance: Russia</div>
+                        <div>➡️ Bracket advances: Russia</div>
+                        <div>💡 P(loss/draw/win): 0.394/0.211/0.394</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 44.4%</span>
+                            <span class="metric-chip">Surprise: 1.68 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Egypt</div>
+                        <div class="match-score">Pred 1-0 | Actual 0-1</div>
+                        <div class="match-team">Uruguay</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Egypt</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.312</span>
+                        <span>P(D): 0.244</span>
+                        <span>P(W): 0.444</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-15</div>
+                        <div>🏁 Predicted to advance: Egypt</div>
+                        <div>➡️ Bracket advances: Egypt</div>
+                        <div>💡 P(loss/draw/win): 0.312/0.244/0.444</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 46.5%</span>
+                            <span class="metric-chip">Surprise: 1.85 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Morocco</div>
+                        <div class="match-score">Pred 1-0 | Actual 0-1</div>
+                        <div class="match-team">Iran</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Morocco</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.278</span>
+                        <span>P(D): 0.258</span>
+                        <span>P(W): 0.465</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-15</div>
+                        <div>🏁 Predicted to advance: Morocco</div>
+                        <div>➡️ Bracket advances: Morocco</div>
+                        <div>💡 P(loss/draw/win): 0.278/0.258/0.465</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 45.5%</span>
+                            <span class="metric-chip">Surprise: 2.36 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Portugal</div>
+                        <div class="match-score">Pred 1-2 | Actual 3-3</div>
+                        <div class="match-team">Spain</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Spain</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.455</span>
+                        <span>P(D): 0.195</span>
+                        <span>P(W): 0.350</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-15</div>
+                        <div>🏁 Predicted to advance: Spain</div>
+                        <div>➡️ Bracket advances: Spain</div>
+                        <div>💡 P(loss/draw/win): 0.455/0.195/0.350</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 35.9%</span>
+                            <span class="metric-chip">Surprise: 1.48 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">France</div>
+                        <div class="match-score">Pred 1-1 | Actual 2-1</div>
+                        <div class="match-team">Australia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: France</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.322</span>
+                        <span>P(D): 0.319</span>
+                        <span>P(W): 0.359</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-16</div>
+                        <div>🏁 Predicted to advance: France</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.322/0.319/0.359</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 52.1%</span>
+                            <span class="metric-chip">Surprise: 1.57 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Argentina</div>
+                        <div class="match-score">Pred 4-0 | Actual 1-1</div>
+                        <div class="match-team">Iceland</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Argentina</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.142</span>
+                        <span>P(D): 0.338</span>
+                        <span>P(W): 0.521</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-16</div>
+                        <div>🏁 Predicted to advance: Argentina</div>
+                        <div>➡️ Bracket advances: Argentina</div>
+                        <div>💡 P(loss/draw/win): 0.142/0.338/0.521</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 40.5%</span>
+                            <span class="metric-chip">Surprise: 1.67 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Peru</div>
+                        <div class="match-score">Pred 0-0 | Actual 0-1</div>
+                        <div class="match-team">Denmark</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Peru</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.314</span>
+                        <span>P(D): 0.281</span>
+                        <span>P(W): 0.405</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-16</div>
+                        <div>🏁 Predicted to advance: Peru</div>
+                        <div>➡️ Bracket advances: Peru</div>
+                        <div>💡 P(loss/draw/win): 0.314/0.281/0.405</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 52.3%</span>
+                            <span class="metric-chip">Surprise: 0.94 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Croatia</div>
+                        <div class="match-score">Pred 3-1 | Actual 2-0</div>
+                        <div class="match-team">Nigeria</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Croatia</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.172</span>
+                        <span>P(D): 0.305</span>
+                        <span>P(W): 0.523</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-16</div>
+                        <div>🏁 Predicted to advance: Croatia</div>
+                        <div>➡️ Bracket advances: Croatia</div>
+                        <div>💡 P(loss/draw/win): 0.172/0.305/0.523</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 42.4%</span>
+                            <span class="metric-chip">Surprise: 1.99 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Costa Rica</div>
+                        <div class="match-score">Pred 2-1 | Actual 0-1</div>
+                        <div class="match-team">Serbia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Costa Rica</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.253</span>
+                        <span>P(D): 0.324</span>
+                        <span>P(W): 0.424</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-17</div>
+                        <div>🏁 Predicted to advance: Costa Rica</div>
+                        <div>➡️ Bracket advances: Costa Rica</div>
+                        <div>💡 P(loss/draw/win): 0.253/0.324/0.424</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 40.0%</span>
+                            <span class="metric-chip">Surprise: 2.06 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Germany</div>
+                        <div class="match-score">Pred 1-2 | Actual 0-1</div>
+                        <div class="match-team">Mexico</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Draw</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.240</span>
+                        <span>P(D): 0.400</span>
+                        <span>P(W): 0.360</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-17</div>
+                        <div>🏁 Predicted to advance: Germany</div>
+                        <div>➡️ Bracket advances: Germany</div>
+                        <div>💡 P(loss/draw/win): 0.240/0.400/0.360</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 39.7%</span>
+                            <span class="metric-chip">Surprise: 1.89 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Brazil</div>
+                        <div class="match-score">Pred 2-2 | Actual 1-1</div>
+                        <div class="match-team">Switzerland</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Switzerland</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.397</span>
+                        <span>P(D): 0.270</span>
+                        <span>P(W): 0.333</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-17</div>
+                        <div>🏁 Predicted to advance: Switzerland</div>
+                        <div>➡️ Bracket advances: Switzerland</div>
+                        <div>💡 P(loss/draw/win): 0.397/0.270/0.333</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 43.3%</span>
+                            <span class="metric-chip">Surprise: 1.59 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Tunisia</div>
+                        <div class="match-score">Pred 3-2 | Actual 1-2</div>
+                        <div class="match-team">England</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Tunisia</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.332</span>
+                        <span>P(D): 0.234</span>
+                        <span>P(W): 0.433</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-18</div>
+                        <div>🏁 Predicted to advance: Tunisia</div>
+                        <div>➡️ Bracket advances: Tunisia</div>
+                        <div>💡 P(loss/draw/win): 0.332/0.234/0.433</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 37.7%</span>
+                            <span class="metric-chip">Surprise: 1.41 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Sweden</div>
+                        <div class="match-score">Pred 2-2 | Actual 1-0</div>
+                        <div class="match-team">South Korea</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Sweden</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.342</span>
+                        <span>P(D): 0.281</span>
+                        <span>P(W): 0.377</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-18</div>
+                        <div>🏁 Predicted to advance: Sweden</div>
+                        <div>➡️ Bracket advances: Sweden</div>
+                        <div>💡 P(loss/draw/win): 0.342/0.281/0.377</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 44.4%</span>
+                            <span class="metric-chip">Surprise: 1.60 bits</span>
+                            <span class="metric-chip">Score L1: 6</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Belgium</div>
+                        <div class="match-score">Pred 4-5 | Actual 3-0</div>
+                        <div class="match-team">Panama</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Panama</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.444</span>
+                        <span>P(D): 0.226</span>
+                        <span>P(W): 0.330</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-18</div>
+                        <div>🏁 Predicted to advance: Panama</div>
+                        <div>➡️ Bracket advances: Panama</div>
+                        <div>💡 P(loss/draw/win): 0.444/0.226/0.330</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 38.8%</span>
+                            <span class="metric-chip">Surprise: 1.40 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Russia</div>
+                        <div class="match-score">Pred 1-1 | Actual 3-1</div>
+                        <div class="match-team">Egypt</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Egypt</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.388</span>
+                        <span>P(D): 0.233</span>
+                        <span>P(W): 0.378</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-19</div>
+                        <div>🏁 Predicted to advance: Egypt</div>
+                        <div>➡️ Bracket advances: Egypt</div>
+                        <div>💡 P(loss/draw/win): 0.388/0.233/0.378</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 40.5%</span>
+                            <span class="metric-chip">Surprise: 1.53 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Colombia</div>
+                        <div class="match-score">Pred 1-1 | Actual 1-2</div>
+                        <div class="match-team">Japan</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Colombia</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.347</span>
+                        <span>P(D): 0.248</span>
+                        <span>P(W): 0.405</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-19</div>
+                        <div>🏁 Predicted to advance: Colombia</div>
+                        <div>➡️ Bracket advances: Colombia</div>
+                        <div>💡 P(loss/draw/win): 0.347/0.248/0.405</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 44.7%</span>
+                            <span class="metric-chip">Surprise: 1.16 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Poland</div>
+                        <div class="match-score">Pred 0-2 | Actual 1-2</div>
+                        <div class="match-team">Senegal</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Senegal</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.447</span>
+                        <span>P(D): 0.207</span>
+                        <span>P(W): 0.346</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-19</div>
+                        <div>🏁 Predicted to advance: Senegal</div>
+                        <div>➡️ Bracket advances: Senegal</div>
+                        <div>💡 P(loss/draw/win): 0.447/0.207/0.346</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 42.6%</span>
+                            <span class="metric-chip">Surprise: 1.52 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Portugal</div>
+                        <div class="match-score">Pred 1-1 | Actual 1-0</div>
+                        <div class="match-team">Morocco</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Morocco</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.426</span>
+                        <span>P(D): 0.224</span>
+                        <span>P(W): 0.349</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-20</div>
+                        <div>🏁 Predicted to advance: Morocco</div>
+                        <div>➡️ Bracket advances: Morocco</div>
+                        <div>💡 P(loss/draw/win): 0.426/0.224/0.349</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 38.6%</span>
+                            <span class="metric-chip">Surprise: 1.49 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Uruguay</div>
+                        <div class="match-score">Pred 1-1 | Actual 1-0</div>
+                        <div class="match-team">Saudi Arabia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Saudi Arabia</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.386</span>
+                        <span>P(D): 0.256</span>
+                        <span>P(W): 0.357</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-20</div>
+                        <div>🏁 Predicted to advance: Saudi Arabia</div>
+                        <div>➡️ Bracket advances: Saudi Arabia</div>
+                        <div>💡 P(loss/draw/win): 0.386/0.256/0.357</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 42.9%</span>
+                            <span class="metric-chip">Surprise: 1.44 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Iran</div>
+                        <div class="match-score">Pred 1-1 | Actual 0-1</div>
+                        <div class="match-team">Spain</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Iran</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.369</span>
+                        <span>P(D): 0.202</span>
+                        <span>P(W): 0.429</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-20</div>
+                        <div>🏁 Predicted to advance: Iran</div>
+                        <div>➡️ Bracket advances: Iran</div>
+                        <div>💡 P(loss/draw/win): 0.369/0.202/0.429</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 40.0%</span>
+                            <span class="metric-chip">Surprise: 1.76 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Argentina</div>
+                        <div class="match-score">Pred 2-1 | Actual 0-3</div>
+                        <div class="match-team">Croatia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Argentina</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.295</span>
+                        <span>P(D): 0.305</span>
+                        <span>P(W): 0.400</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-21</div>
+                        <div>🏁 Predicted to advance: Argentina</div>
+                        <div>➡️ Bracket advances: Argentina</div>
+                        <div>💡 P(loss/draw/win): 0.295/0.305/0.400</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 48.4%</span>
+                            <span class="metric-chip">Surprise: 2.33 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Denmark</div>
+                        <div class="match-score">Pred 0-1 | Actual 1-1</div>
+                        <div class="match-team">Australia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Australia</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.484</span>
+                        <span>P(D): 0.198</span>
+                        <span>P(W): 0.318</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-21</div>
+                        <div>🏁 Predicted to advance: Australia</div>
+                        <div>➡️ Bracket advances: Australia</div>
+                        <div>💡 P(loss/draw/win): 0.484/0.198/0.318</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 36.3%</span>
+                            <span class="metric-chip">Surprise: 1.46 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">France</div>
+                        <div class="match-score">Pred 1-1 | Actual 1-0</div>
+                        <div class="match-team">Peru</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Draw</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.274</span>
+                        <span>P(D): 0.363</span>
+                        <span>P(W): 0.363</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-21</div>
+                        <div>🏁 Predicted to advance: France</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.274/0.363/0.363</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 50.3%</span>
+                            <span class="metric-chip">Surprise: 0.99 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Serbia</div>
+                        <div class="match-score">Pred 0-3 | Actual 1-2</div>
+                        <div class="match-team">Switzerland</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Switzerland</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.503</span>
+                        <span>P(D): 0.172</span>
+                        <span>P(W): 0.326</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-22</div>
+                        <div>🏁 Predicted to advance: Switzerland</div>
+                        <div>➡️ Bracket advances: Switzerland</div>
+                        <div>💡 P(loss/draw/win): 0.503/0.172/0.326</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 45.4%</span>
+                            <span class="metric-chip">Surprise: 1.14 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Brazil</div>
+                        <div class="match-score">Pred 3-1 | Actual 2-0</div>
+                        <div class="match-team">Costa Rica</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Brazil</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.278</span>
+                        <span>P(D): 0.268</span>
+                        <span>P(W): 0.454</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-22</div>
+                        <div>🏁 Predicted to advance: Brazil</div>
+                        <div>➡️ Bracket advances: Brazil</div>
+                        <div>💡 P(loss/draw/win): 0.278/0.268/0.454</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 41.9%</span>
+                            <span class="metric-chip">Surprise: 1.25 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Nigeria</div>
+                        <div class="match-score">Pred 1-1 | Actual 2-0</div>
+                        <div class="match-team">Iceland</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Nigeria</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.376</span>
+                        <span>P(D): 0.204</span>
+                        <span>P(W): 0.419</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-22</div>
+                        <div>🏁 Predicted to advance: Nigeria</div>
+                        <div>➡️ Bracket advances: Nigeria</div>
+                        <div>💡 P(loss/draw/win): 0.376/0.204/0.419</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 36.5%</span>
+                            <span class="metric-chip">Surprise: 1.45 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Germany</div>
+                        <div class="match-score">Pred 2-2 | Actual 2-1</div>
+                        <div class="match-team">Sweden</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Germany</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.313</span>
+                        <span>P(D): 0.322</span>
+                        <span>P(W): 0.365</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-23</div>
+                        <div>🏁 Predicted to advance: Germany</div>
+                        <div>➡️ Bracket advances: Germany</div>
+                        <div>💡 P(loss/draw/win): 0.313/0.322/0.365</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 43.8%</span>
+                            <span class="metric-chip">Surprise: 1.60 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Belgium</div>
+                        <div class="match-score">Pred 3-4 | Actual 5-2</div>
+                        <div class="match-team">Tunisia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Tunisia</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.438</span>
+                        <span>P(D): 0.232</span>
+                        <span>P(W): 0.329</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-23</div>
+                        <div>🏁 Predicted to advance: Tunisia</div>
+                        <div>➡️ Bracket advances: Tunisia</div>
+                        <div>💡 P(loss/draw/win): 0.438/0.232/0.329</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 42.4%</span>
+                            <span class="metric-chip">Surprise: 1.45 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">South Korea</div>
+                        <div class="match-score">Pred 1-1 | Actual 1-2</div>
+                        <div class="match-team">Mexico</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: South Korea</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.366</span>
+                        <span>P(D): 0.210</span>
+                        <span>P(W): 0.424</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-23</div>
+                        <div>🏁 Predicted to advance: South Korea</div>
+                        <div>➡️ Bracket advances: South Korea</div>
+                        <div>💡 P(loss/draw/win): 0.366/0.210/0.424</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 41.9%</span>
+                            <span class="metric-chip">Surprise: 2.16 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Japan</div>
+                        <div class="match-score">Pred 1-1 | Actual 2-2</div>
+                        <div class="match-team">Senegal</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Japan</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.357</span>
+                        <span>P(D): 0.224</span>
+                        <span>P(W): 0.419</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-24</div>
+                        <div>🏁 Predicted to advance: Japan</div>
+                        <div>➡️ Bracket advances: Japan</div>
+                        <div>💡 P(loss/draw/win): 0.357/0.224/0.419</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 52.1%</span>
+                            <span class="metric-chip">Surprise: 0.94 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Poland</div>
+                        <div class="match-score">Pred 1-3 | Actual 0-3</div>
+                        <div class="match-team">Colombia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Colombia</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.521</span>
+                        <span>P(D): 0.157</span>
+                        <span>P(W): 0.322</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-24</div>
+                        <div>🏁 Predicted to advance: Colombia</div>
+                        <div>➡️ Bracket advances: Colombia</div>
+                        <div>💡 P(loss/draw/win): 0.521/0.157/0.322</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 42.4%</span>
+                            <span class="metric-chip">Surprise: 1.24 bits</span>
+                            <span class="metric-chip">Score L1: 5</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">England</div>
+                        <div class="match-score">Pred 2-2 | Actual 6-1</div>
+                        <div class="match-team">Panama</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: England</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.346</span>
+                        <span>P(D): 0.230</span>
+                        <span>P(W): 0.424</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-24</div>
+                        <div>🏁 Predicted to advance: England</div>
+                        <div>➡️ Bracket advances: England</div>
+                        <div>💡 P(loss/draw/win): 0.346/0.230/0.424</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 43.2%</span>
+                            <span class="metric-chip">Surprise: 2.22 bits</span>
+                            <span class="metric-chip">Score L1: 0</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Iran</div>
+                        <div class="match-score">Pred 1-1 | Actual 1-1</div>
+                        <div class="match-team">Portugal</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Iran</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.353</span>
+                        <span>P(D): 0.215</span>
+                        <span>P(W): 0.432</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-25</div>
+                        <div>🏁 Predicted to advance: Iran</div>
+                        <div>➡️ Bracket advances: Iran</div>
+                        <div>💡 P(loss/draw/win): 0.353/0.215/0.432</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 43.7%</span>
+                            <span class="metric-chip">Surprise: 1.20 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Uruguay</div>
+                        <div class="match-score">Pred 2-1 | Actual 3-0</div>
+                        <div class="match-team">Russia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Uruguay</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.333</span>
+                        <span>P(D): 0.230</span>
+                        <span>P(W): 0.437</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-25</div>
+                        <div>🏁 Predicted to advance: Uruguay</div>
+                        <div>➡️ Bracket advances: Uruguay</div>
+                        <div>💡 P(loss/draw/win): 0.333/0.230/0.437</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 42.1%</span>
+                            <span class="metric-chip">Surprise: 1.25 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Saudi Arabia</div>
+                        <div class="match-score">Pred 1-1 | Actual 2-1</div>
+                        <div class="match-team">Egypt</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Saudi Arabia</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.370</span>
+                        <span>P(D): 0.210</span>
+                        <span>P(W): 0.421</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-25</div>
+                        <div>🏁 Predicted to advance: Saudi Arabia</div>
+                        <div>➡️ Bracket advances: Saudi Arabia</div>
+                        <div>💡 P(loss/draw/win): 0.370/0.210/0.421</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 47.0%</span>
+                            <span class="metric-chip">Surprise: 1.86 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Spain</div>
+                        <div class="match-score">Pred 2-1 | Actual 2-2</div>
+                        <div class="match-team">Morocco</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Spain</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.254</span>
+                        <span>P(D): 0.276</span>
+                        <span>P(W): 0.470</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-25</div>
+                        <div>🏁 Predicted to advance: Spain</div>
+                        <div>➡️ Bracket advances: Spain</div>
+                        <div>💡 P(loss/draw/win): 0.254/0.276/0.470</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 53.7%</span>
+                            <span class="metric-chip">Surprise: 0.90 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Iceland</div>
+                        <div class="match-score">Pred 0-3 | Actual 1-2</div>
+                        <div class="match-team">Croatia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Croatia</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.537</span>
+                        <span>P(D): 0.195</span>
+                        <span>P(W): 0.268</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-26</div>
+                        <div>🏁 Predicted to advance: Croatia</div>
+                        <div>➡️ Bracket advances: Croatia</div>
+                        <div>💡 P(loss/draw/win): 0.537/0.195/0.268</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 53.3%</span>
+                            <span class="metric-chip">Surprise: 0.91 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Nigeria</div>
+                        <div class="match-score">Pred 0-3 | Actual 1-2</div>
+                        <div class="match-team">Argentina</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Argentina</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.533</span>
+                        <span>P(D): 0.201</span>
+                        <span>P(W): 0.266</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-26</div>
+                        <div>🏁 Predicted to advance: Argentina</div>
+                        <div>➡️ Bracket advances: Argentina</div>
+                        <div>💡 P(loss/draw/win): 0.533/0.201/0.266</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 48.2%</span>
+                            <span class="metric-chip">Surprise: 2.54 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Denmark</div>
+                        <div class="match-score">Pred 0-2 | Actual 0-0</div>
+                        <div class="match-team">France</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: France</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.482</span>
+                        <span>P(D): 0.172</span>
+                        <span>P(W): 0.346</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-26</div>
+                        <div>🏁 Predicted to advance: France</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.482/0.172/0.346</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 51.6%</span>
+                            <span class="metric-chip">Surprise: 2.01 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Australia</div>
+                        <div class="match-score">Pred 1-0 | Actual 0-2</div>
+                        <div class="match-team">Peru</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Australia</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.248</span>
+                        <span>P(D): 0.236</span>
+                        <span>P(W): 0.516</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-26</div>
+                        <div>🏁 Predicted to advance: Australia</div>
+                        <div>➡️ Bracket advances: Australia</div>
+                        <div>💡 P(loss/draw/win): 0.248/0.236/0.516</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 50.9%</span>
+                            <span class="metric-chip">Surprise: 1.94 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Switzerland</div>
+                        <div class="match-score">Pred 4-0 | Actual 2-2</div>
+                        <div class="match-team">Costa Rica</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Switzerland</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.230</span>
+                        <span>P(D): 0.260</span>
+                        <span>P(W): 0.509</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-27</div>
+                        <div>🏁 Predicted to advance: Switzerland</div>
+                        <div>➡️ Bracket advances: Switzerland</div>
+                        <div>💡 P(loss/draw/win): 0.230/0.260/0.509</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 49.2%</span>
+                            <span class="metric-chip">Surprise: 1.78 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">South Korea</div>
+                        <div class="match-score">Pred 1-3 | Actual 2-0</div>
+                        <div class="match-team">Germany</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Germany</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.492</span>
+                        <span>P(D): 0.216</span>
+                        <span>P(W): 0.292</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-27</div>
+                        <div>🏁 Predicted to advance: Germany</div>
+                        <div>➡️ Bracket advances: Germany</div>
+                        <div>💡 P(loss/draw/win): 0.492/0.216/0.292</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 41.6%</span>
+                            <span class="metric-chip">Surprise: 1.44 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Mexico</div>
+                        <div class="match-score">Pred 1-1 | Actual 0-3</div>
+                        <div class="match-team">Sweden</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Mexico</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.368</span>
+                        <span>P(D): 0.217</span>
+                        <span>P(W): 0.416</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-27</div>
+                        <div>🏁 Predicted to advance: Mexico</div>
+                        <div>➡️ Bracket advances: Mexico</div>
+                        <div>💡 P(loss/draw/win): 0.368/0.217/0.416</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 52.5%</span>
+                            <span class="metric-chip">Surprise: 0.93 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Serbia</div>
+                        <div class="match-score">Pred 1-3 | Actual 0-2</div>
+                        <div class="match-team">Brazil</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Brazil</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.525</span>
+                        <span>P(D): 0.196</span>
+                        <span>P(W): 0.279</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-27</div>
+                        <div>🏁 Predicted to advance: Brazil</div>
+                        <div>➡️ Bracket advances: Brazil</div>
+                        <div>💡 P(loss/draw/win): 0.525/0.196/0.279</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 41.6%</span>
+                            <span class="metric-chip">Surprise: 1.48 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Panama</div>
+                        <div class="match-score">Pred 1-1 | Actual 1-2</div>
+                        <div class="match-team">Tunisia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Panama</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.358</span>
+                        <span>P(D): 0.226</span>
+                        <span>P(W): 0.416</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-28</div>
+                        <div>🏁 Predicted to advance: Panama</div>
+                        <div>➡️ Bracket advances: Panama</div>
+                        <div>💡 P(loss/draw/win): 0.358/0.226/0.416</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 55.3%</span>
+                            <span class="metric-chip">Surprise: 2.61 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Japan</div>
+                        <div class="match-score">Pred 2-0 | Actual 0-1</div>
+                        <div class="match-team">Poland</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Japan</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.163</span>
+                        <span>P(D): 0.284</span>
+                        <span>P(W): 0.553</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-28</div>
+                        <div>🏁 Predicted to advance: Japan</div>
+                        <div>➡️ Bracket advances: Japan</div>
+                        <div>💡 P(loss/draw/win): 0.163/0.284/0.553</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 45.7%</span>
+                            <span class="metric-chip">Surprise: 1.77 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">England</div>
+                        <div class="match-score">Pred 2-1 | Actual 0-1</div>
+                        <div class="match-team">Belgium</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: England</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.293</span>
+                        <span>P(D): 0.250</span>
+                        <span>P(W): 0.457</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-28</div>
+                        <div>🏁 Predicted to advance: England</div>
+                        <div>➡️ Bracket advances: England</div>
+                        <div>💡 P(loss/draw/win): 0.293/0.250/0.457</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 40.5%</span>
+                            <span class="metric-chip">Surprise: 1.43 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Senegal</div>
+                        <div class="match-score">Pred 2-2 | Actual 0-1</div>
+                        <div class="match-team">Colombia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Senegal</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.372</span>
+                        <span>P(D): 0.223</span>
+                        <span>P(W): 0.405</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-28</div>
+                        <div>🏁 Predicted to advance: Senegal</div>
+                        <div>➡️ Bracket advances: Senegal</div>
+                        <div>💡 P(loss/draw/win): 0.372/0.223/0.405</div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+        
+        <div id="round_of_16-2018" class="tab-content ">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Round of 16 Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">37.5% (8 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">50.0% (4/8 predicted teams matched; 0 unresolved)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 2.50 goals | exact-score hit 0.0% (8 matches)</span></div>
+                </div>
+            </div>
+            <div class="phase-section">
+                
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 47.1%</span>
+                            <span class="metric-chip">Surprise: 1.57 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">France</div>
+                        <div class="match-score">Pred 1-2 | Actual 4-3</div>
+                        <div class="match-team">Argentina</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Argentina</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.471</span>
+                        <span>P(D): 0.193</span>
+                        <span>P(W): 0.336</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-30</div>
+                        <div>🏁 Predicted to advance: Argentina</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.471/0.193/0.336</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 44.3%</span>
+                            <span class="metric-chip">Surprise: 1.17 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Uruguay</div>
+                        <div class="match-score">Pred 3-2 | Actual 2-1</div>
+                        <div class="match-team">Portugal</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Uruguay</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.316</span>
+                        <span>P(D): 0.241</span>
+                        <span>P(W): 0.443</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-06-30</div>
+                        <div>🏁 Predicted to advance: Uruguay</div>
+                        <div>➡️ Bracket advances: Uruguay</div>
+                        <div>💡 P(loss/draw/win): 0.316/0.241/0.443</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 47.1%</span>
+                            <span class="metric-chip">Surprise: 1.91 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            <span class="metric-chip warn">Knockout draw: advancer inferred from next phase</span>
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Spain</div>
+                        <div class="match-score">Pred 3-1 | Actual 1-1</div>
+                        <div class="match-team">Russia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Spain</span>
+                        <span>Actual Outcome: Draw (adv: Russia)</span>
+                        <span>P(L): 0.263</span>
+                        <span>P(D): 0.267</span>
+                        <span>P(W): 0.471</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-01</div>
+                        <div>🏁 Predicted to advance: Spain</div>
+                        <div>➡️ Bracket advances: Russia</div>
+                        <div>💡 P(loss/draw/win): 0.263/0.267/0.471</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 53.3%</span>
+                            <span class="metric-chip">Surprise: 1.74 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            <span class="metric-chip warn">Knockout draw: advancer inferred from next phase</span>
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Croatia</div>
+                        <div class="match-score">Pred 2-0 | Actual 1-1</div>
+                        <div class="match-team">Denmark</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Croatia</span>
+                        <span>Actual Outcome: Draw (adv: Croatia)</span>
+                        <span>P(L): 0.167</span>
+                        <span>P(D): 0.299</span>
+                        <span>P(W): 0.533</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-01</div>
+                        <div>🏁 Predicted to advance: Croatia</div>
+                        <div>➡️ Bracket advances: Croatia</div>
+                        <div>💡 P(loss/draw/win): 0.167/0.299/0.533</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 40.6%</span>
+                            <span class="metric-chip">Surprise: 1.30 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Brazil</div>
+                        <div class="match-score">Pred 1-1 | Actual 2-0</div>
+                        <div class="match-team">Mexico</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Brazil</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.333</span>
+                        <span>P(D): 0.261</span>
+                        <span>P(W): 0.406</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-02</div>
+                        <div>🏁 Predicted to advance: Brazil</div>
+                        <div>➡️ Bracket advances: Brazil</div>
+                        <div>💡 P(loss/draw/win): 0.333/0.261/0.406</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 44.1%</span>
+                            <span class="metric-chip">Surprise: 1.62 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Belgium</div>
+                        <div class="match-score">Pred 2-3 | Actual 3-2</div>
+                        <div class="match-team">Japan</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Japan</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.441</span>
+                        <span>P(D): 0.234</span>
+                        <span>P(W): 0.325</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-02</div>
+                        <div>🏁 Predicted to advance: Japan</div>
+                        <div>➡️ Bracket advances: Belgium</div>
+                        <div>💡 P(loss/draw/win): 0.441/0.234/0.325</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 41.9%</span>
+                            <span class="metric-chip">Surprise: 1.26 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Sweden</div>
+                        <div class="match-score">Pred 2-2 | Actual 1-0</div>
+                        <div class="match-team">Switzerland</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Sweden</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.349</span>
+                        <span>P(D): 0.233</span>
+                        <span>P(W): 0.419</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-03</div>
+                        <div>🏁 Predicted to advance: Sweden</div>
+                        <div>➡️ Bracket advances: Sweden</div>
+                        <div>💡 P(loss/draw/win): 0.349/0.233/0.419</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 44.2%</span>
+                            <span class="metric-chip">Surprise: 2.00 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            <span class="metric-chip warn">Knockout draw: advancer inferred from next phase</span>
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Colombia</div>
+                        <div class="match-score">Pred 3-2 | Actual 1-1</div>
+                        <div class="match-team">England</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Colombia</span>
+                        <span>Actual Outcome: Draw (adv: England)</span>
+                        <span>P(L): 0.308</span>
+                        <span>P(D): 0.250</span>
+                        <span>P(W): 0.442</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-03</div>
+                        <div>🏁 Predicted to advance: Colombia</div>
+                        <div>➡️ Bracket advances: England</div>
+                        <div>💡 P(loss/draw/win): 0.308/0.250/0.442</div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+        
+        <div id="quarter_final-2018" class="tab-content ">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Quarter-Finals Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">0.0% (4 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">25.0% (1/4 predicted teams matched; 0 unresolved)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 3.00 goals | exact-score hit 0.0% (4 matches)</span></div>
+                </div>
+            </div>
+            <div class="phase-section">
+                
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 44.2%</span>
+                            <span class="metric-chip">Surprise: 1.50 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Uruguay</div>
+                        <div class="match-score">Pred 1-1 | Actual 0-2</div>
+                        <div class="match-team">France</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Uruguay</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.353</span>
+                        <span>P(D): 0.205</span>
+                        <span>P(W): 0.442</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-06</div>
+                        <div>🏁 Predicted to advance: Uruguay</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.353/0.205/0.442</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 45.7%</span>
+                            <span class="metric-chip">Surprise: 1.71 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Brazil</div>
+                        <div class="match-score">Pred 4-3 | Actual 1-2</div>
+                        <div class="match-team">Belgium</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Brazil</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.306</span>
+                        <span>P(D): 0.237</span>
+                        <span>P(W): 0.457</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-06</div>
+                        <div>🏁 Predicted to advance: Brazil</div>
+                        <div>➡️ Bracket advances: Belgium</div>
+                        <div>💡 P(loss/draw/win): 0.306/0.237/0.457</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 43.3%</span>
+                            <span class="metric-chip">Surprise: 1.64 bits</span>
+                            <span class="metric-chip">Score L1: 5</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Sweden</div>
+                        <div class="match-score">Pred 4-3 | Actual 0-2</div>
+                        <div class="match-team">England</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Sweden</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.320</span>
+                        <span>P(D): 0.247</span>
+                        <span>P(W): 0.433</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-07</div>
+                        <div>🏁 Predicted to advance: Sweden</div>
+                        <div>➡️ Bracket advances: England</div>
+                        <div>💡 P(loss/draw/win): 0.320/0.247/0.433</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 48.2%</span>
+                            <span class="metric-chip">Surprise: 2.59 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            <span class="metric-chip warn">Knockout draw: advancer inferred from next phase</span>
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Russia</div>
+                        <div class="match-score">Pred 1-2 | Actual 2-2</div>
+                        <div class="match-team">Croatia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Croatia</span>
+                        <span>Actual Outcome: Draw (adv: Croatia)</span>
+                        <span>P(L): 0.482</span>
+                        <span>P(D): 0.166</span>
+                        <span>P(W): 0.352</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-07</div>
+                        <div>🏁 Predicted to advance: Croatia</div>
+                        <div>➡️ Bracket advances: Croatia</div>
+                        <div>💡 P(loss/draw/win): 0.482/0.166/0.352</div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+        
+        <div id="semi_final-2018" class="tab-content ">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Semi-Finals Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">100.0% (2 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">100.0% (2/2 predicted teams matched; 0 unresolved)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 3.00 goals | exact-score hit 0.0% (2 matches)</span></div>
+                </div>
+            </div>
+            <div class="phase-section">
+                
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 43.0%</span>
+                            <span class="metric-chip">Surprise: 1.22 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">France</div>
+                        <div class="match-score">Pred 3-2 | Actual 1-0</div>
+                        <div class="match-team">Belgium</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: France</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.319</span>
+                        <span>P(D): 0.251</span>
+                        <span>P(W): 0.430</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-10</div>
+                        <div>🏁 Predicted to advance: France</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.319/0.251/0.430</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 44.0%</span>
+                            <span class="metric-chip">Surprise: 1.18 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Croatia</div>
+                        <div class="match-score">Pred 3-2 | Actual 2-1</div>
+                        <div class="match-team">England</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Croatia</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.317</span>
+                        <span>P(D): 0.243</span>
+                        <span>P(W): 0.440</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-11</div>
+                        <div>🏁 Predicted to advance: Croatia</div>
+                        <div>➡️ Bracket advances: Croatia</div>
+                        <div>💡 P(loss/draw/win): 0.317/0.243/0.440</div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+        
+        <div id="third_place-2018" class="tab-content ">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Third Place Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">0.0% (1 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">0.0% (0/1 predicted teams matched; 0 unresolved)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 2.00 goals | exact-score hit 0.0% (1 matches)</span></div>
+                </div>
+            </div>
+            <div class="phase-section">
+                
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 38.9%</span>
+                            <span class="metric-chip">Surprise: 1.47 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Belgium</div>
+                        <div class="match-score">Pred 1-1 | Actual 2-0</div>
+                        <div class="match-team">England</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: England</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.389</span>
+                        <span>P(D): 0.251</span>
+                        <span>P(W): 0.360</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-14</div>
+                        <div>🏁 Predicted to advance: England</div>
+                        <div>➡️ Bracket advances: Belgium</div>
+                        <div>💡 P(loss/draw/win): 0.389/0.251/0.360</div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+        
+        <div id="final-2018" class="tab-content ">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Final Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">0.0% (1 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">0.0% (0/1 predicted teams matched; 0 unresolved)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 2.00 goals | exact-score hit 0.0% (1 matches)</span></div>
+                </div>
+            </div>
+            <div class="phase-section">
+                
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 37.9%</span>
+                            <span class="metric-chip">Surprise: 1.43 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">France</div>
+                        <div class="match-score">Pred 2-2 | Actual 4-2</div>
+                        <div class="match-team">Croatia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Croatia</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.379</span>
+                        <span>P(D): 0.250</span>
+                        <span>P(W): 0.371</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2018-07-15</div>
+                        <div>🏁 Predicted to advance: Croatia</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.379/0.250/0.371</div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        function showTab(tabId, buttonEl) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (buttonEl) buttonEl.classList.add('active');
+        }
+    </script>
+</body>
+</html>

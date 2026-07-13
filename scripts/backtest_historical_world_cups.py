@@ -313,6 +313,8 @@ def _evaluate_year(
     test_year: int,
     mode: str,
     use_fold_safe_cohesion: bool = False,
+    nowcast_retrain: bool = False,
+    nowcast_retrain_every: int = 1,
 ) -> Tuple[dict, pd.DataFrame]:
     if mode == "rolling":
         train_df = all_matches_df[all_matches_df["year"] < test_year].copy()
@@ -334,16 +336,23 @@ def _evaluate_year(
 
     x_train, y_train, elo_state = _extract_train_features(train_df, fold_cohesion_lookup)
 
-    scaler = StandardScaler()
-    x_train_scaled = scaler.fit_transform(x_train)
+    def _fit_model(x_fit: np.ndarray, y_fit: np.ndarray) -> Tuple[StandardScaler, CalibratedClassifierCV]:
+        scaler_fit = StandardScaler()
+        x_scaled = scaler_fit.fit_transform(x_fit)
 
-    base_model = LogisticRegression(
-        max_iter=1000,
-        solver="lbfgs",
-        random_state=42,
-    )
-    model = CalibratedClassifierCV(base_model, method="sigmoid", cv=3)
-    model.fit(x_train_scaled, y_train)
+        base_model_fit = LogisticRegression(
+            max_iter=1000,
+            solver="lbfgs",
+            random_state=42,
+        )
+        model_fit = CalibratedClassifierCV(base_model_fit, method="sigmoid", cv=3)
+        model_fit.fit(x_scaled, y_fit)
+        return scaler_fit, model_fit
+
+    scaler, model = _fit_model(x_train, y_train)
+    online_x = x_train.copy()
+    online_y = y_train.copy()
+    observed_since_refit = 0
 
     rows = []
     proba_rows: List[np.ndarray] = []
@@ -424,6 +433,16 @@ def _evaluate_year(
             match_stage=row.get("match_stage", "group"),
         )
 
+        # Online model nowcasting: expand training with observed match and refit.
+        if nowcast_retrain:
+            online_x = np.vstack([online_x, np.array([[elo_diff, cohesion_diff]])])
+            online_y = np.append(online_y, actual)
+            observed_since_refit += 1
+
+            if observed_since_refit >= max(1, int(nowcast_retrain_every)):
+                scaler, model = _fit_model(online_x, online_y)
+                observed_since_refit = 0
+
     y_true_arr = np.array(y_true)
     y_pred_arr = np.array(y_pred)
     y_proba_arr = np.array(proba_rows)
@@ -446,6 +465,8 @@ def _evaluate_year(
         "year": int(test_year),
         "mode": mode,
         "cohesion_mode": "fold_safe" if use_fold_safe_cohesion else "static",
+        "nowcast_retrain": bool(nowcast_retrain),
+        "nowcast_retrain_every": int(max(1, int(nowcast_retrain_every))),
         "n_matches": int(len(test_df)),
         "train_matches": int(len(train_df)),
         "accuracy": float(accuracy_score(y_true_arr, y_pred_arr)),
@@ -472,6 +493,13 @@ def _render_year_html(metrics: dict, details_df: pd.DataFrame) -> str:
         [
             f"<tr><td>Mode</td><td>{metrics['mode']}</td></tr>",
             f"<tr><td>Cohesion Mode</td><td>{metrics.get('cohesion_mode', 'static')}</td></tr>",
+            f"<tr><td>Nowcast Model Update</td><td>{'enabled' if metrics.get('nowcast_retrain') else 'disabled'}"
+            + (
+                f" (every {int(metrics.get('nowcast_retrain_every', 1))} match)"
+                if metrics.get('nowcast_retrain')
+                else ""
+            )
+            + "</td></tr>",
             f"<tr><td>Train Matches</td><td>{metrics['train_matches']}</td></tr>",
             f"<tr><td>Test Matches</td><td>{metrics['n_matches']}</td></tr>",
             f"<tr><td>Accuracy</td><td>{metrics['accuracy']:.3f}</td></tr>",
@@ -678,6 +706,11 @@ def _render_combined_html(
     generated_at: str,
 ) -> str:
     cohesion_mode = summary_df["cohesion_mode"].iloc[0] if "cohesion_mode" in summary_df.columns else "static"
+    nowcast_mode = (
+        "online_retrain"
+        if ("nowcast_retrain" in summary_df.columns and bool(summary_df["nowcast_retrain"].iloc[0]))
+        else "fixed_model"
+    )
 
     summary_rows = ""
     for _, row in summary_df.sort_values("year").iterrows():
@@ -820,7 +853,7 @@ def _render_combined_html(
 <body>
     <h1>Historical World Cups - Combined Backtest Dashboard</h1>
     <div class=\"meta\">
-        Mode: {mode} | Cohesion: {cohesion_mode} | Generated: {generated_at} | Team Features: {team_file.name}
+        Mode: {mode} | Cohesion: {cohesion_mode} | Nowcast: {nowcast_mode} | Generated: {generated_at} | Team Features: {team_file.name}
     </div>
 
     <div class=\"tabs\">
@@ -923,6 +956,17 @@ def parse_args() -> argparse.Namespace:
         default="wc_historical_backtests.html",
         help="Root-level combined dashboard HTML output path.",
     )
+    parser.add_argument(
+        "--nowcast-retrain",
+        action="store_true",
+        help="Enable live tournament nowcasting by refitting the classifier during each test tournament using observed results.",
+    )
+    parser.add_argument(
+        "--nowcast-retrain-every",
+        type=int,
+        default=1,
+        help="Refit cadence for --nowcast-retrain, in observed matches (default: 1 = after every match).",
+    )
     return parser.parse_args()
 
 
@@ -975,6 +1019,14 @@ def main() -> None:
     print(f"Stages: {'all' if args.all_stages else 'group only'}")
     print(f"Years: {selected_years}")
     print(f"Cohesion mode: {'fold_safe' if args.fold_safe_cohesion else 'static'}")
+    print(
+        "Nowcast model update: "
+        + (
+            f"enabled (every {max(1, int(args.nowcast_retrain_every))} match)"
+            if args.nowcast_retrain
+            else "disabled"
+        )
+    )
     print(f"Team features file: {team_file}")
     if args.snapshot_dir:
         print(f"Snapshot dir: {args.snapshot_dir}")
@@ -1029,6 +1081,8 @@ def main() -> None:
             test_year=year,
             mode=args.mode,
             use_fold_safe_cohesion=args.fold_safe_cohesion,
+            nowcast_retrain=args.nowcast_retrain,
+            nowcast_retrain_every=args.nowcast_retrain_every,
         )
         all_metrics.append(metrics)
         year_results[year] = (metrics, details_df)
@@ -1083,6 +1137,8 @@ def main() -> None:
             "snapshot_min_team_coverage": args.snapshot_min_team_coverage,
             "snapshot_max_imputed_pct": args.snapshot_max_imputed_pct,
             "fold_safe_cohesion": args.fold_safe_cohesion,
+            "nowcast_retrain": args.nowcast_retrain,
+            "nowcast_retrain_every": args.nowcast_retrain_every,
             "root_html_output": str(root_combined_path),
         },
         "inputs": {

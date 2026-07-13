@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA World Cup 2022 - Complete Predictions</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #5f7ae6 0%, #5f4bb1 100%); min-height: 100vh; padding: 20px; color: #1f2937; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { text-align: center; color: white; margin-bottom: 24px; padding: 24px; background: rgba(255,255,255,0.15); backdrop-filter: blur(12px); border-radius: 16px; border: 1px solid rgba(255,255,255,0.3); }
+        .header h1 { font-size: 2.2em; margin-bottom: 8px; }
+        .header .subtitle { opacity: 0.95; }
+        .tab-nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+        .tab-button { background: rgba(255,255,255,0.2); color: white; border: 2px solid rgba(255,255,255,0.3); padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+        .tab-button.active { background: white; color: #5f7ae6; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .phase-analysis { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.16); }
+        .phase-analysis-title { font-size: 1.1em; font-weight: 700; margin-bottom: 10px; color: #0f172a; }
+        .phase-analysis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+        .phase-metric { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+        .phase-metric-label { display: block; font-size: 0.76em; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        .phase-metric-value { font-size: 0.96em; font-weight: 600; color: #0f172a; }
+        .phase-section { display: grid; gap: 12px; }
+        .standings-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+        .group-standings { background:#fff; border-radius:12px; padding:12px; box-shadow: 0 6px 16px rgba(0,0,0,0.14); }
+        .group-standings h3 { margin-bottom:8px; color:#334155; }
+        .group-standings table { width:100%; border-collapse: collapse; }
+        .group-standings th, .group-standings td { border:1px solid #e2e8f0; padding:6px 8px; font-size:0.86em; text-align:left; }
+        .group-standings th { background:#eff6ff; color:#1e3a8a; }
+        .group-standings tr.qualified td { background:#dcfce7; }
+        .group-standings tr.third td { background:#fef3c7; }
+        .group-standings tr.eliminated td { background:#fee2e2; }
+        .match-card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 6px 16px rgba(0,0,0,0.14); border-left: 4px solid #64748b; }
+        .match-card.completed-correct { border-left-color: #16a34a; }
+        .match-card.completed-wrong { border-left-color: #dc2626; }
+        .match-topline { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+        .status-pill { font-size: 0.76em; font-weight: 700; border-radius: 999px; padding: 4px 10px; text-transform: uppercase; background: #dcfce7; color: #166534; }
+        .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+        .metric-chip { font-size: 0.74em; font-weight: 700; border-radius: 8px; padding: 4px 8px; background: #e2e8f0; color: #1e293b; }
+        .metric-chip.good { background: #dcfce7; color: #166534; }
+        .metric-chip.bad { background: #fee2e2; color: #991b1b; }
+        .metric-chip.warn { background: #fef3c7; color: #92400e; }
+        .match-teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .match-team { font-weight: 700; }
+        .match-score { font-size: 0.9em; font-weight: 700; color: #1d4ed8; }
+        .prob-row { display: flex; gap: 10px; font-size: 0.85em; color: #334155; margin-bottom: 8px; }
+        .match-footer { display: flex; gap: 14px; flex-wrap: wrap; border-top: 1px solid #e2e8f0; padding-top: 8px; font-size: 0.82em; color: #475569; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>FIFA World Cup 2022</h1>
+            <div class="subtitle">Complete Historical Predictions</div>
+            <div class="subtitle">Mode: loto | Nowcasting: enabled (every 1 match)</div>
+            <div class="subtitle" style="margin-top:8px;">Accuracy 32.8% | Log Loss 1.089 | Draw Recall 0.067 | Score L1 2.42</div>
+            <div class="subtitle" style="margin-top:8px;">Generated: 2026-07-13 11:39:31</div>
+        </div>
+
+        <div class="tab-nav">
+            <button class="tab-button active" onclick="showTab('group-standings-2022', this)">Standings</button><button class="tab-button " onclick="showTab('group-2022', this)">Group Stage</button><button class="tab-button " onclick="showTab('round_of_16-2022', this)">Round of 16</button><button class="tab-button " onclick="showTab('quarter_final-2022', this)">Quarter-Finals</button><button class="tab-button " onclick="showTab('semi_final-2022', this)">Semi-Finals</button><button class="tab-button " onclick="showTab('third_place-2022', this)">Third Place</button><button class="tab-button " onclick="showTab('final-2022', this)">Final</button>
+        </div>
+
+        
+        <div id="group-standings-2022" class="tab-content active">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Group Standings Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">Teams Moving On Accuracy</span><span class="phase-metric-value">62.5% (10/16 predicted teams matched actual qualifiers)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">Rule</span><span class="phase-metric-value">Top 2 inferred qualifiers per group</span></div>
+                </div>
+            </div>
+            <div class="standings-grid">
+            <div class="group-standings">
+                <h3>Group A</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Argentina</td><td>6</td><td>3</td><td>5</td><td>1</td></tr><tr class='qualified'><td>2</td><td>Poland</td><td>4</td><td>0</td><td>2</td><td>4</td></tr><tr class='third'><td>3</td><td>Mexico</td><td>4</td><td>-1</td><td>2</td><td>3</td></tr><tr class='eliminated'><td>4</td><td>Saudi Arabia</td><td>3</td><td>-2</td><td>3</td><td>2</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group B</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>France</td><td>6</td><td>3</td><td>6</td><td>3</td></tr><tr class='qualified'><td>2</td><td>Australia</td><td>6</td><td>-1</td><td>3</td><td>1</td></tr><tr class='third'><td>3</td><td>Tunisia</td><td>4</td><td>0</td><td>1</td><td>2</td></tr><tr class='eliminated'><td>4</td><td>Denmark</td><td>1</td><td>-2</td><td>1</td><td>4</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group C</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Morocco</td><td>7</td><td>3</td><td>4</td><td>4</td></tr><tr class='qualified'><td>2</td><td>Croatia</td><td>5</td><td>3</td><td>4</td><td>1</td></tr><tr class='third'><td>3</td><td>Belgium</td><td>4</td><td>-1</td><td>1</td><td>3</td></tr><tr class='eliminated'><td>4</td><td>Canada</td><td>0</td><td>-5</td><td>2</td><td>2</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group D</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Brazil</td><td>6</td><td>2</td><td>3</td><td>2</td></tr><tr class='qualified'><td>2</td><td>Switzerland</td><td>6</td><td>1</td><td>4</td><td>1</td></tr><tr class='third'><td>3</td><td>Cameroon</td><td>4</td><td>0</td><td>4</td><td>4</td></tr><tr class='eliminated'><td>4</td><td>Serbia</td><td>1</td><td>-3</td><td>5</td><td>3</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group E</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Japan</td><td>6</td><td>1</td><td>4</td><td>2</td></tr><tr class='qualified'><td>2</td><td>Spain</td><td>4</td><td>6</td><td>9</td><td>1</td></tr><tr class='third'><td>3</td><td>Germany</td><td>4</td><td>1</td><td>6</td><td>3</td></tr><tr class='eliminated'><td>4</td><td>Costa Rica</td><td>3</td><td>-8</td><td>3</td><td>4</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group F</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Netherlands</td><td>7</td><td>4</td><td>5</td><td>3</td></tr><tr class='qualified'><td>2</td><td>Senegal</td><td>6</td><td>1</td><td>5</td><td>4</td></tr><tr class='third'><td>3</td><td>Ecuador</td><td>4</td><td>1</td><td>4</td><td>2</td></tr><tr class='eliminated'><td>4</td><td>Qatar</td><td>0</td><td>-6</td><td>1</td><td>1</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group G</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>England</td><td>7</td><td>7</td><td>9</td><td>1</td></tr><tr class='qualified'><td>2</td><td>United States</td><td>5</td><td>1</td><td>2</td><td>2</td></tr><tr class='third'><td>3</td><td>Iran</td><td>3</td><td>-3</td><td>4</td><td>3</td></tr><tr class='eliminated'><td>4</td><td>Wales</td><td>1</td><td>-5</td><td>1</td><td>4</td></tr>
+                </table>
+            </div>
+            
+            <div class="group-standings">
+                <h3>Group H</h3>
+                <table>
+                    <tr><th>Pos</th><th>Team</th><th>Pts</th><th>GD</th><th>GF</th><th>Pred Pos</th></tr>
+                    <tr class='qualified'><td>1</td><td>Portugal</td><td>6</td><td>2</td><td>6</td><td>4</td></tr><tr class='qualified'><td>2</td><td>South Korea</td><td>4</td><td>0</td><td>4</td><td>2</td></tr><tr class='third'><td>3</td><td>Uruguay</td><td>4</td><td>0</td><td>2</td><td>3</td></tr><tr class='eliminated'><td>4</td><td>Ghana</td><td>3</td><td>-2</td><td>5</td><td>1</td></tr>
+                </table>
+            </div>
+            </div>
+        </div>
+        
+        <div id="group-2022" class="tab-content ">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Group Stage Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">31.2% (48 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">62.5% (10/16 predicted teams matched actual qualifiers)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 2.48 goals | exact-score hit 6.2% (48 matches)</span></div>
+                </div>
+            </div>
+            <div class="phase-section">
+                
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 40.8%</span>
+                            <span class="metric-chip">Surprise: 1.39 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Qatar</div>
+                        <div class="match-score">Pred 1-1 | Actual 0-2</div>
+                        <div class="match-team">Ecuador</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Qatar</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.382</span>
+                        <span>P(D): 0.210</span>
+                        <span>P(W): 0.408</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-20</div>
+                        <div>🏁 Predicted to advance: Qatar</div>
+                        <div>➡️ Bracket advances: Qatar</div>
+                        <div>💡 P(loss/draw/win): 0.382/0.210/0.408</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 40.2%</span>
+                            <span class="metric-chip">Surprise: 1.36 bits</span>
+                            <span class="metric-chip">Score L1: 6</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">England</div>
+                        <div class="match-score">Pred 1-1 | Actual 6-2</div>
+                        <div class="match-team">Iran</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Iran</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.402</span>
+                        <span>P(D): 0.208</span>
+                        <span>P(W): 0.390</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-21</div>
+                        <div>🏁 Predicted to advance: Iran</div>
+                        <div>➡️ Bracket advances: Iran</div>
+                        <div>💡 P(loss/draw/win): 0.402/0.208/0.390</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 51.0%</span>
+                            <span class="metric-chip">Surprise: 0.97 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Senegal</div>
+                        <div class="match-score">Pred 1-2 | Actual 0-2</div>
+                        <div class="match-team">Netherlands</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Netherlands</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.510</span>
+                        <span>P(D): 0.098</span>
+                        <span>P(W): 0.392</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-21</div>
+                        <div>🏁 Predicted to advance: Netherlands</div>
+                        <div>➡️ Bracket advances: Netherlands</div>
+                        <div>💡 P(loss/draw/win): 0.510/0.098/0.392</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 49.4%</span>
+                            <span class="metric-chip">Surprise: 2.30 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">United States</div>
+                        <div class="match-score">Pred 3-0 | Actual 1-1</div>
+                        <div class="match-team">Wales</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: United States</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.303</span>
+                        <span>P(D): 0.203</span>
+                        <span>P(W): 0.494</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-21</div>
+                        <div>🏁 Predicted to advance: United States</div>
+                        <div>➡️ Bracket advances: United States</div>
+                        <div>💡 P(loss/draw/win): 0.303/0.203/0.494</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 41.4%</span>
+                            <span class="metric-chip">Surprise: 1.92 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Argentina</div>
+                        <div class="match-score">Pred 3-0 | Actual 1-2</div>
+                        <div class="match-team">Saudi Arabia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Argentina</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.265</span>
+                        <span>P(D): 0.322</span>
+                        <span>P(W): 0.414</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-22</div>
+                        <div>🏁 Predicted to advance: Argentina</div>
+                        <div>➡️ Bracket advances: Argentina</div>
+                        <div>💡 P(loss/draw/win): 0.265/0.322/0.414</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 49.0%</span>
+                            <span class="metric-chip">Surprise: 2.23 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Denmark</div>
+                        <div class="match-score">Pred 0-1 | Actual 0-0</div>
+                        <div class="match-team">Tunisia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Tunisia</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.490</span>
+                        <span>P(D): 0.213</span>
+                        <span>P(W): 0.297</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-22</div>
+                        <div>🏁 Predicted to advance: Tunisia</div>
+                        <div>➡️ Bracket advances: Tunisia</div>
+                        <div>💡 P(loss/draw/win): 0.490/0.213/0.297</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 47.2%</span>
+                            <span class="metric-chip">Surprise: 2.03 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Mexico</div>
+                        <div class="match-score">Pred 2-0 | Actual 0-0</div>
+                        <div class="match-team">Poland</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Mexico</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.282</span>
+                        <span>P(D): 0.245</span>
+                        <span>P(W): 0.472</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-22</div>
+                        <div>🏁 Predicted to advance: Mexico</div>
+                        <div>➡️ Bracket advances: Mexico</div>
+                        <div>💡 P(loss/draw/win): 0.282/0.245/0.472</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 60.3%</span>
+                            <span class="metric-chip">Surprise: 1.93 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">France</div>
+                        <div class="match-score">Pred 2-3 | Actual 4-1</div>
+                        <div class="match-team">Australia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Draw</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.135</span>
+                        <span>P(D): 0.603</span>
+                        <span>P(W): 0.262</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-22</div>
+                        <div>🏁 Predicted to advance: France</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.135/0.603/0.262</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 36.2%</span>
+                            <span class="metric-chip">Surprise: 1.73 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Belgium</div>
+                        <div class="match-score">Pred 1-1 | Actual 1-0</div>
+                        <div class="match-team">Canada</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Draw</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.337</span>
+                        <span>P(D): 0.362</span>
+                        <span>P(W): 0.301</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-23</div>
+                        <div>🏁 Predicted to advance: Canada</div>
+                        <div>➡️ Bracket advances: Canada</div>
+                        <div>💡 P(loss/draw/win): 0.337/0.362/0.301</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 47.8%</span>
+                            <span class="metric-chip">Surprise: 1.07 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Spain</div>
+                        <div class="match-score">Pred 4-0 | Actual 7-0</div>
+                        <div class="match-team">Costa Rica</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Spain</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.174</span>
+                        <span>P(D): 0.348</span>
+                        <span>P(W): 0.478</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-23</div>
+                        <div>🏁 Predicted to advance: Spain</div>
+                        <div>➡️ Bracket advances: Spain</div>
+                        <div>💡 P(loss/draw/win): 0.174/0.348/0.478</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 45.9%</span>
+                            <span class="metric-chip">Surprise: 2.66 bits</span>
+                            <span class="metric-chip">Score L1: 5</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Morocco</div>
+                        <div class="match-score">Pred 2-3 | Actual 0-0</div>
+                        <div class="match-team">Croatia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Croatia</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.459</span>
+                        <span>P(D): 0.159</span>
+                        <span>P(W): 0.383</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-23</div>
+                        <div>🏁 Predicted to advance: Croatia</div>
+                        <div>➡️ Bracket advances: Croatia</div>
+                        <div>💡 P(loss/draw/win): 0.459/0.159/0.383</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 50.6%</span>
+                            <span class="metric-chip">Surprise: 2.67 bits</span>
+                            <span class="metric-chip">Score L1: 0</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Germany</div>
+                        <div class="match-score">Pred 1-2 | Actual 1-2</div>
+                        <div class="match-team">Japan</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Draw</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.157</span>
+                        <span>P(D): 0.506</span>
+                        <span>P(W): 0.337</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-23</div>
+                        <div>🏁 Predicted to advance: Germany</div>
+                        <div>➡️ Bracket advances: Germany</div>
+                        <div>💡 P(loss/draw/win): 0.157/0.506/0.337</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 49.0%</span>
+                            <span class="metric-chip">Surprise: 1.03 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Brazil</div>
+                        <div class="match-score">Pred 4-1 | Actual 2-0</div>
+                        <div class="match-team">Serbia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Brazil</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.177</span>
+                        <span>P(D): 0.333</span>
+                        <span>P(W): 0.490</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-24</div>
+                        <div>🏁 Predicted to advance: Brazil</div>
+                        <div>➡️ Bracket advances: Brazil</div>
+                        <div>💡 P(loss/draw/win): 0.177/0.333/0.490</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 44.3%</span>
+                            <span class="metric-chip">Surprise: 1.57 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Portugal</div>
+                        <div class="match-score">Pred 3-4 | Actual 3-2</div>
+                        <div class="match-team">Ghana</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Ghana</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.443</span>
+                        <span>P(D): 0.220</span>
+                        <span>P(W): 0.337</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-24</div>
+                        <div>🏁 Predicted to advance: Ghana</div>
+                        <div>➡️ Bracket advances: Ghana</div>
+                        <div>💡 P(loss/draw/win): 0.443/0.220/0.337</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 54.4%</span>
+                            <span class="metric-chip">Surprise: 0.88 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Switzerland</div>
+                        <div class="match-score">Pred 5-0 | Actual 1-0</div>
+                        <div class="match-team">Cameroon</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Switzerland</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.141</span>
+                        <span>P(D): 0.315</span>
+                        <span>P(W): 0.544</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-24</div>
+                        <div>🏁 Predicted to advance: Switzerland</div>
+                        <div>➡️ Bracket advances: Switzerland</div>
+                        <div>💡 P(loss/draw/win): 0.141/0.315/0.544</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 35.9%</span>
+                            <span class="metric-chip">Surprise: 1.48 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Uruguay</div>
+                        <div class="match-score">Pred 1-1 | Actual 0-0</div>
+                        <div class="match-team">South Korea</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Uruguay</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.281</span>
+                        <span>P(D): 0.359</span>
+                        <span>P(W): 0.359</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-24</div>
+                        <div>🏁 Predicted to advance: Uruguay</div>
+                        <div>➡️ Bracket advances: Uruguay</div>
+                        <div>💡 P(loss/draw/win): 0.281/0.359/0.359</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 41.6%</span>
+                            <span class="metric-chip">Surprise: 2.06 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">England</div>
+                        <div class="match-score">Pred 2-2 | Actual 0-0</div>
+                        <div class="match-team">United States</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: England</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.344</span>
+                        <span>P(D): 0.240</span>
+                        <span>P(W): 0.416</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-25</div>
+                        <div>🏁 Predicted to advance: England</div>
+                        <div>➡️ Bracket advances: England</div>
+                        <div>💡 P(loss/draw/win): 0.344/0.240/0.416</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 49.3%</span>
+                            <span class="metric-chip">Surprise: 1.02 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Wales</div>
+                        <div class="match-score">Pred 0-3 | Actual 0-2</div>
+                        <div class="match-team">Iran</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Iran</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.493</span>
+                        <span>P(D): 0.240</span>
+                        <span>P(W): 0.267</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-25</div>
+                        <div>🏁 Predicted to advance: Iran</div>
+                        <div>➡️ Bracket advances: Iran</div>
+                        <div>💡 P(loss/draw/win): 0.493/0.240/0.267</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 39.8%</span>
+                            <span class="metric-chip">Surprise: 1.34 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Qatar</div>
+                        <div class="match-score">Pred 2-2 | Actual 1-3</div>
+                        <div class="match-team">Senegal</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Qatar</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.395</span>
+                        <span>P(D): 0.207</span>
+                        <span>P(W): 0.398</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-25</div>
+                        <div>🏁 Predicted to advance: Qatar</div>
+                        <div>➡️ Bracket advances: Qatar</div>
+                        <div>💡 P(loss/draw/win): 0.395/0.207/0.398</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 45.9%</span>
+                            <span class="metric-chip">Surprise: 1.12 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Netherlands</div>
+                        <div class="match-score">Pred 1-2 | Actual 1-1</div>
+                        <div class="match-team">Ecuador</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Draw</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.189</span>
+                        <span>P(D): 0.459</span>
+                        <span>P(W): 0.353</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-25</div>
+                        <div>🏁 Predicted to advance: Netherlands</div>
+                        <div>➡️ Bracket advances: Netherlands</div>
+                        <div>💡 P(loss/draw/win): 0.189/0.459/0.353</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 48.0%</span>
+                            <span class="metric-chip">Surprise: 1.46 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">France</div>
+                        <div class="match-score">Pred 2-3 | Actual 2-1</div>
+                        <div class="match-team">Denmark</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Draw</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.157</span>
+                        <span>P(D): 0.480</span>
+                        <span>P(W): 0.364</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-26</div>
+                        <div>🏁 Predicted to advance: France</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.157/0.480/0.364</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 45.8%</span>
+                            <span class="metric-chip">Surprise: 1.13 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Argentina</div>
+                        <div class="match-score">Pred 1-0 | Actual 2-0</div>
+                        <div class="match-team">Mexico</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Argentina</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.279</span>
+                        <span>P(D): 0.263</span>
+                        <span>P(W): 0.458</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-26</div>
+                        <div>🏁 Predicted to advance: Argentina</div>
+                        <div>➡️ Bracket advances: Argentina</div>
+                        <div>💡 P(loss/draw/win): 0.279/0.263/0.458</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 38.1%</span>
+                            <span class="metric-chip">Surprise: 1.76 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Tunisia</div>
+                        <div class="match-score">Pred 1-1 | Actual 0-1</div>
+                        <div class="match-team">Australia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Tunisia</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.295</span>
+                        <span>P(D): 0.324</span>
+                        <span>P(W): 0.381</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-26</div>
+                        <div>🏁 Predicted to advance: Tunisia</div>
+                        <div>➡️ Bracket advances: Tunisia</div>
+                        <div>💡 P(loss/draw/win): 0.295/0.324/0.381</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 53.0%</span>
+                            <span class="metric-chip">Surprise: 1.80 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Poland</div>
+                        <div class="match-score">Pred 1-2 | Actual 2-0</div>
+                        <div class="match-team">Saudi Arabia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Saudi Arabia</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.530</span>
+                        <span>P(D): 0.182</span>
+                        <span>P(W): 0.288</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-26</div>
+                        <div>🏁 Predicted to advance: Saudi Arabia</div>
+                        <div>➡️ Bracket advances: Saudi Arabia</div>
+                        <div>💡 P(loss/draw/win): 0.530/0.182/0.288</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 41.8%</span>
+                            <span class="metric-chip">Surprise: 2.15 bits</span>
+                            <span class="metric-chip">Score L1: 0</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Spain</div>
+                        <div class="match-score">Pred 1-1 | Actual 1-1</div>
+                        <div class="match-team">Germany</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Spain</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.357</span>
+                        <span>P(D): 0.225</span>
+                        <span>P(W): 0.418</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-27</div>
+                        <div>🏁 Predicted to advance: Spain</div>
+                        <div>➡️ Bracket advances: Spain</div>
+                        <div>💡 P(loss/draw/win): 0.357/0.225/0.418</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 48.7%</span>
+                            <span class="metric-chip">Surprise: 1.95 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Japan</div>
+                        <div class="match-score">Pred 3-0 | Actual 0-1</div>
+                        <div class="match-team">Costa Rica</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Japan</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.259</span>
+                        <span>P(D): 0.254</span>
+                        <span>P(W): 0.487</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-27</div>
+                        <div>🏁 Predicted to advance: Japan</div>
+                        <div>➡️ Bracket advances: Japan</div>
+                        <div>💡 P(loss/draw/win): 0.259/0.254/0.487</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 42.6%</span>
+                            <span class="metric-chip">Surprise: 1.95 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Belgium</div>
+                        <div class="match-score">Pred 1-1 | Actual 0-2</div>
+                        <div class="match-team">Morocco</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Draw</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.259</span>
+                        <span>P(D): 0.426</span>
+                        <span>P(W): 0.315</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-27</div>
+                        <div>🏁 Predicted to advance: Belgium</div>
+                        <div>➡️ Bracket advances: Belgium</div>
+                        <div>💡 P(loss/draw/win): 0.259/0.426/0.315</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 40.3%</span>
+                            <span class="metric-chip">Surprise: 1.31 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Croatia</div>
+                        <div class="match-score">Pred 1-1 | Actual 4-1</div>
+                        <div class="match-team">Canada</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Croatia</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.324</span>
+                        <span>P(D): 0.273</span>
+                        <span>P(W): 0.403</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-27</div>
+                        <div>🏁 Predicted to advance: Croatia</div>
+                        <div>➡️ Bracket advances: Croatia</div>
+                        <div>💡 P(loss/draw/win): 0.324/0.273/0.403</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 36.1%</span>
+                            <span class="metric-chip">Surprise: 1.55 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Brazil</div>
+                        <div class="match-score">Pred 2-2 | Actual 1-0</div>
+                        <div class="match-team">Switzerland</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Switzerland</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.361</span>
+                        <span>P(D): 0.297</span>
+                        <span>P(W): 0.342</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-28</div>
+                        <div>🏁 Predicted to advance: Switzerland</div>
+                        <div>➡️ Bracket advances: Switzerland</div>
+                        <div>💡 P(loss/draw/win): 0.361/0.297/0.342</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 42.9%</span>
+                            <span class="metric-chip">Surprise: 1.41 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Portugal</div>
+                        <div class="match-score">Pred 1-1 | Actual 2-0</div>
+                        <div class="match-team">Uruguay</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Uruguay</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.429</span>
+                        <span>P(D): 0.194</span>
+                        <span>P(W): 0.376</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-28</div>
+                        <div>🏁 Predicted to advance: Uruguay</div>
+                        <div>➡️ Bracket advances: Uruguay</div>
+                        <div>💡 P(loss/draw/win): 0.429/0.194/0.376</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 43.9%</span>
+                            <span class="metric-chip">Surprise: 2.56 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Cameroon</div>
+                        <div class="match-score">Pred 1-2 | Actual 3-3</div>
+                        <div class="match-team">Serbia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Serbia</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.439</span>
+                        <span>P(D): 0.169</span>
+                        <span>P(W): 0.392</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-28</div>
+                        <div>🏁 Predicted to advance: Serbia</div>
+                        <div>➡️ Bracket advances: Serbia</div>
+                        <div>💡 P(loss/draw/win): 0.439/0.169/0.392</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 40.4%</span>
+                            <span class="metric-chip">Surprise: 1.38 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">South Korea</div>
+                        <div class="match-score">Pred 1-1 | Actual 2-3</div>
+                        <div class="match-team">Ghana</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: South Korea</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.385</span>
+                        <span>P(D): 0.211</span>
+                        <span>P(W): 0.404</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-28</div>
+                        <div>🏁 Predicted to advance: South Korea</div>
+                        <div>➡️ Bracket advances: South Korea</div>
+                        <div>💡 P(loss/draw/win): 0.385/0.211/0.404</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 54.0%</span>
+                            <span class="metric-chip">Surprise: 0.89 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Wales</div>
+                        <div class="match-score">Pred 0-4 | Actual 0-3</div>
+                        <div class="match-team">England</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: England</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.540</span>
+                        <span>P(D): 0.184</span>
+                        <span>P(W): 0.276</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-29</div>
+                        <div>🏁 Predicted to advance: England</div>
+                        <div>➡️ Bracket advances: England</div>
+                        <div>💡 P(loss/draw/win): 0.540/0.184/0.276</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 43.1%</span>
+                            <span class="metric-chip">Surprise: 1.55 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Iran</div>
+                        <div class="match-score">Pred 2-2 | Actual 0-1</div>
+                        <div class="match-team">United States</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Iran</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.342</span>
+                        <span>P(D): 0.228</span>
+                        <span>P(W): 0.431</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-29</div>
+                        <div>🏁 Predicted to advance: Iran</div>
+                        <div>➡️ Bracket advances: Iran</div>
+                        <div>💡 P(loss/draw/win): 0.342/0.228/0.431</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 39.3%</span>
+                            <span class="metric-chip">Surprise: 1.45 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Ecuador</div>
+                        <div class="match-score">Pred 1-1 | Actual 1-2</div>
+                        <div class="match-team">Senegal</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Ecuador</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.367</span>
+                        <span>P(D): 0.240</span>
+                        <span>P(W): 0.393</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-29</div>
+                        <div>🏁 Predicted to advance: Ecuador</div>
+                        <div>➡️ Bracket advances: Ecuador</div>
+                        <div>💡 P(loss/draw/win): 0.367/0.240/0.393</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 48.3%</span>
+                            <span class="metric-chip">Surprise: 1.50 bits</span>
+                            <span class="metric-chip">Score L1: 7</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Netherlands</div>
+                        <div class="match-score">Pred 4-5 | Actual 2-0</div>
+                        <div class="match-team">Qatar</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Draw</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.163</span>
+                        <span>P(D): 0.483</span>
+                        <span>P(W): 0.354</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-29</div>
+                        <div>🏁 Predicted to advance: Netherlands</div>
+                        <div>➡️ Bracket advances: Netherlands</div>
+                        <div>💡 P(loss/draw/win): 0.163/0.483/0.354</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 48.8%</span>
+                            <span class="metric-chip">Surprise: 1.56 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Tunisia</div>
+                        <div class="match-score">Pred 1-2 | Actual 1-0</div>
+                        <div class="match-team">France</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: France</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.488</span>
+                        <span>P(D): 0.174</span>
+                        <span>P(W): 0.339</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-30</div>
+                        <div>🏁 Predicted to advance: France</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.488/0.174/0.339</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 47.0%</span>
+                            <span class="metric-chip">Surprise: 1.09 bits</span>
+                            <span class="metric-chip">Score L1: 0</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Australia</div>
+                        <div class="match-score">Pred 1-0 | Actual 1-0</div>
+                        <div class="match-team">Denmark</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Australia</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.312</span>
+                        <span>P(D): 0.219</span>
+                        <span>P(W): 0.470</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-30</div>
+                        <div>🏁 Predicted to advance: Australia</div>
+                        <div>➡️ Bracket advances: Australia</div>
+                        <div>💡 P(loss/draw/win): 0.312/0.219/0.470</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 53.6%</span>
+                            <span class="metric-chip">Surprise: 0.90 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Poland</div>
+                        <div class="match-score">Pred 0-3 | Actual 0-2</div>
+                        <div class="match-team">Argentina</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Argentina</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.536</span>
+                        <span>P(D): 0.158</span>
+                        <span>P(W): 0.306</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-30</div>
+                        <div>🏁 Predicted to advance: Argentina</div>
+                        <div>➡️ Bracket advances: Argentina</div>
+                        <div>💡 P(loss/draw/win): 0.536/0.158/0.306</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 44.3%</span>
+                            <span class="metric-chip">Surprise: 1.62 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Saudi Arabia</div>
+                        <div class="match-score">Pred 3-2 | Actual 1-2</div>
+                        <div class="match-team">Mexico</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Saudi Arabia</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.326</span>
+                        <span>P(D): 0.232</span>
+                        <span>P(W): 0.443</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-11-30</div>
+                        <div>🏁 Predicted to advance: Saudi Arabia</div>
+                        <div>➡️ Bracket advances: Saudi Arabia</div>
+                        <div>💡 P(loss/draw/win): 0.326/0.232/0.443</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 45.7%</span>
+                            <span class="metric-chip">Surprise: 2.18 bits</span>
+                            <span class="metric-chip">Score L1: 7</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Croatia</div>
+                        <div class="match-score">Pred 4-3 | Actual 0-0</div>
+                        <div class="match-team">Belgium</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Croatia</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.323</span>
+                        <span>P(D): 0.220</span>
+                        <span>P(W): 0.457</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-01</div>
+                        <div>🏁 Predicted to advance: Croatia</div>
+                        <div>➡️ Bracket advances: Croatia</div>
+                        <div>💡 P(loss/draw/win): 0.323/0.220/0.457</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 41.7%</span>
+                            <span class="metric-chip">Surprise: 1.26 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Canada</div>
+                        <div class="match-score">Pred 0-0 | Actual 1-2</div>
+                        <div class="match-team">Morocco</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Morocco</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.417</span>
+                        <span>P(D): 0.194</span>
+                        <span>P(W): 0.389</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-01</div>
+                        <div>🏁 Predicted to advance: Morocco</div>
+                        <div>➡️ Bracket advances: Morocco</div>
+                        <div>💡 P(loss/draw/win): 0.417/0.194/0.389</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 50.0%</span>
+                            <span class="metric-chip">Surprise: 1.48 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Japan</div>
+                        <div class="match-score">Pred 1-2 | Actual 2-1</div>
+                        <div class="match-team">Spain</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Spain</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.500</span>
+                        <span>P(D): 0.141</span>
+                        <span>P(W): 0.359</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-01</div>
+                        <div>🏁 Predicted to advance: Spain</div>
+                        <div>➡️ Bracket advances: Spain</div>
+                        <div>💡 P(loss/draw/win): 0.500/0.141/0.359</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 52.5%</span>
+                            <span class="metric-chip">Surprise: 0.93 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Costa Rica</div>
+                        <div class="match-score">Pred 1-4 | Actual 2-4</div>
+                        <div class="match-team">Germany</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Germany</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.525</span>
+                        <span>P(D): 0.137</span>
+                        <span>P(W): 0.337</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-01</div>
+                        <div>🏁 Predicted to advance: Germany</div>
+                        <div>➡️ Bracket advances: Germany</div>
+                        <div>💡 P(loss/draw/win): 0.525/0.137/0.337</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 45.3%</span>
+                            <span class="metric-chip">Surprise: 1.14 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">South Korea</div>
+                        <div class="match-score">Pred 3-2 | Actual 2-1</div>
+                        <div class="match-team">Portugal</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: South Korea</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.381</span>
+                        <span>P(D): 0.166</span>
+                        <span>P(W): 0.453</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-02</div>
+                        <div>🏁 Predicted to advance: South Korea</div>
+                        <div>➡️ Bracket advances: South Korea</div>
+                        <div>💡 P(loss/draw/win): 0.381/0.166/0.453</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 59.4%</span>
+                            <span class="metric-chip">Surprise: 1.73 bits</span>
+                            <span class="metric-chip">Score L1: 4</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Cameroon</div>
+                        <div class="match-score">Pred 1-4 | Actual 1-0</div>
+                        <div class="match-team">Brazil</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Brazil</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.594</span>
+                        <span>P(D): 0.104</span>
+                        <span>P(W): 0.302</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-02</div>
+                        <div>🏁 Predicted to advance: Brazil</div>
+                        <div>➡️ Bracket advances: Brazil</div>
+                        <div>💡 P(loss/draw/win): 0.594/0.104/0.302</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            
+                            <span class="metric-chip">Confidence: 54.8%</span>
+                            <span class="metric-chip">Surprise: 0.87 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Serbia</div>
+                        <div class="match-score">Pred 0-4 | Actual 2-3</div>
+                        <div class="match-team">Switzerland</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Switzerland</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.548</span>
+                        <span>P(D): 0.151</span>
+                        <span>P(W): 0.300</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-02</div>
+                        <div>🏁 Predicted to advance: Switzerland</div>
+                        <div>➡️ Bracket advances: Switzerland</div>
+                        <div>💡 P(loss/draw/win): 0.548/0.151/0.300</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            
+                            <span class="metric-chip">Confidence: 44.2%</span>
+                            <span class="metric-chip">Surprise: 1.47 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Ghana</div>
+                        <div class="match-score">Pred 1-1 | Actual 0-2</div>
+                        <div class="match-team">Uruguay</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Ghana</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.362</span>
+                        <span>P(D): 0.197</span>
+                        <span>P(W): 0.442</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-02</div>
+                        <div>🏁 Predicted to advance: Ghana</div>
+                        <div>➡️ Bracket advances: Ghana</div>
+                        <div>💡 P(loss/draw/win): 0.362/0.197/0.442</div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+        
+        <div id="round_of_16-2022" class="tab-content ">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Round of 16 Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">37.5% (8 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">62.5% (5/8 predicted teams matched; 0 unresolved)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 2.50 goals | exact-score hit 0.0% (8 matches)</span></div>
+                </div>
+            </div>
+            <div class="phase-section">
+                
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 41.7%</span>
+                            <span class="metric-chip">Surprise: 1.54 bits</span>
+                            <span class="metric-chip">Score L1: 5</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Netherlands</div>
+                        <div class="match-score">Pred 4-5 | Actual 3-1</div>
+                        <div class="match-team">United States</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Draw</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.240</span>
+                        <span>P(D): 0.417</span>
+                        <span>P(W): 0.343</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-03</div>
+                        <div>🏁 Predicted to advance: Netherlands</div>
+                        <div>➡️ Bracket advances: Netherlands</div>
+                        <div>💡 P(loss/draw/win): 0.240/0.417/0.343</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 38.0%</span>
+                            <span class="metric-chip">Surprise: 1.39 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Argentina</div>
+                        <div class="match-score">Pred 1-1 | Actual 2-1</div>
+                        <div class="match-team">Australia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Argentina</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.301</span>
+                        <span>P(D): 0.319</span>
+                        <span>P(W): 0.380</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-03</div>
+                        <div>🏁 Predicted to advance: Argentina</div>
+                        <div>➡️ Bracket advances: Argentina</div>
+                        <div>💡 P(loss/draw/win): 0.301/0.319/0.380</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 40.3%</span>
+                            <span class="metric-chip">Surprise: 1.31 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">France</div>
+                        <div class="match-score">Pred 3-0 | Actual 3-1</div>
+                        <div class="match-team">Poland</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: France</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.222</span>
+                        <span>P(D): 0.374</span>
+                        <span>P(W): 0.403</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-04</div>
+                        <div>🏁 Predicted to advance: France</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.222/0.374/0.403</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 41.0%</span>
+                            <span class="metric-chip">Surprise: 1.33 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">England</div>
+                        <div class="match-score">Pred 1-1 | Actual 3-0</div>
+                        <div class="match-team">Senegal</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Senegal</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.410</span>
+                        <span>P(D): 0.192</span>
+                        <span>P(W): 0.397</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-04</div>
+                        <div>🏁 Predicted to advance: Senegal</div>
+                        <div>➡️ Bracket advances: England</div>
+                        <div>💡 P(loss/draw/win): 0.410/0.192/0.397</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 42.0%</span>
+                            <span class="metric-chip">Surprise: 2.52 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            <span class="metric-chip warn">Knockout draw: advancer inferred from next phase</span>
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Japan</div>
+                        <div class="match-score">Pred 1-2 | Actual 1-1</div>
+                        <div class="match-team">Croatia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Croatia</span>
+                        <span>Actual Outcome: Draw (adv: Croatia)</span>
+                        <span>P(L): 0.420</span>
+                        <span>P(D): 0.174</span>
+                        <span>P(W): 0.405</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-05</div>
+                        <div>🏁 Predicted to advance: Croatia</div>
+                        <div>➡️ Bracket advances: Croatia</div>
+                        <div>💡 P(loss/draw/win): 0.420/0.174/0.405</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 43.2%</span>
+                            <span class="metric-chip">Surprise: 1.21 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Brazil</div>
+                        <div class="match-score">Pred 2-1 | Actual 4-1</div>
+                        <div class="match-team">South Korea</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Brazil</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.334</span>
+                        <span>P(D): 0.234</span>
+                        <span>P(W): 0.432</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-05</div>
+                        <div>🏁 Predicted to advance: Brazil</div>
+                        <div>➡️ Bracket advances: Brazil</div>
+                        <div>💡 P(loss/draw/win): 0.334/0.234/0.432</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 43.3%</span>
+                            <span class="metric-chip">Surprise: 1.42 bits</span>
+                            <span class="metric-chip">Score L1: 5</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Portugal</div>
+                        <div class="match-score">Pred 2-2 | Actual 6-1</div>
+                        <div class="match-team">Switzerland</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Switzerland</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.433</span>
+                        <span>P(D): 0.192</span>
+                        <span>P(W): 0.375</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-06</div>
+                        <div>🏁 Predicted to advance: Switzerland</div>
+                        <div>➡️ Bracket advances: Portugal</div>
+                        <div>💡 P(loss/draw/win): 0.433/0.192/0.375</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 40.3%</span>
+                            <span class="metric-chip">Surprise: 2.36 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            <span class="metric-chip warn">Knockout draw: advancer inferred from next phase</span>
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Morocco</div>
+                        <div class="match-score">Pred 1-1 | Actual 0-0</div>
+                        <div class="match-team">Spain</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Spain</span>
+                        <span>Actual Outcome: Draw (adv: Morocco)</span>
+                        <span>P(L): 0.403</span>
+                        <span>P(D): 0.194</span>
+                        <span>P(W): 0.402</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-06</div>
+                        <div>🏁 Predicted to advance: Spain</div>
+                        <div>➡️ Bracket advances: Morocco</div>
+                        <div>💡 P(loss/draw/win): 0.403/0.194/0.402</div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+        
+        <div id="quarter_final-2022" class="tab-content ">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Quarter-Finals Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">25.0% (4 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">50.0% (2/4 predicted teams matched; 0 unresolved)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 1.75 goals | exact-score hit 0.0% (4 matches)</span></div>
+                </div>
+            </div>
+            <div class="phase-section">
+                
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 45.0%</span>
+                            <span class="metric-chip">Surprise: 2.12 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            <span class="metric-chip warn">Knockout draw: advancer inferred from next phase</span>
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Croatia</div>
+                        <div class="match-score">Pred 3-2 | Actual 1-1</div>
+                        <div class="match-team">Brazil</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Croatia</span>
+                        <span>Actual Outcome: Draw (adv: Croatia)</span>
+                        <span>P(L): 0.319</span>
+                        <span>P(D): 0.231</span>
+                        <span>P(W): 0.450</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-09</div>
+                        <div>🏁 Predicted to advance: Croatia</div>
+                        <div>➡️ Bracket advances: Croatia</div>
+                        <div>💡 P(loss/draw/win): 0.319/0.231/0.450</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 42.5%</span>
+                            <span class="metric-chip">Surprise: 1.97 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            <span class="metric-chip warn">Knockout draw: advancer inferred from next phase</span>
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Netherlands</div>
+                        <div class="match-score">Pred 2-1 | Actual 2-2</div>
+                        <div class="match-team">Argentina</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Netherlands</span>
+                        <span>Actual Outcome: Draw (adv: Argentina)</span>
+                        <span>P(L): 0.320</span>
+                        <span>P(D): 0.256</span>
+                        <span>P(W): 0.425</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-09</div>
+                        <div>🏁 Predicted to advance: Netherlands</div>
+                        <div>➡️ Bracket advances: Argentina</div>
+                        <div>💡 P(loss/draw/win): 0.320/0.256/0.425</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 45.9%</span>
+                            <span class="metric-chip">Surprise: 1.12 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Morocco</div>
+                        <div class="match-score">Pred 2-1 | Actual 1-0</div>
+                        <div class="match-team">Portugal</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Morocco</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.294</span>
+                        <span>P(D): 0.247</span>
+                        <span>P(W): 0.459</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-10</div>
+                        <div>🏁 Predicted to advance: Morocco</div>
+                        <div>➡️ Bracket advances: Morocco</div>
+                        <div>💡 P(loss/draw/win): 0.294/0.247/0.459</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 41.7%</span>
+                            <span class="metric-chip">Surprise: 1.42 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">England</div>
+                        <div class="match-score">Pred 1-1 | Actual 1-2</div>
+                        <div class="match-team">France</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: England</span>
+                        <span>Actual Outcome: Loss</span>
+                        <span>P(L): 0.373</span>
+                        <span>P(D): 0.210</span>
+                        <span>P(W): 0.417</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-10</div>
+                        <div>🏁 Predicted to advance: England</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.373/0.210/0.417</div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+        
+        <div id="semi_final-2022" class="tab-content ">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Semi-Finals Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">50.0% (2 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">50.0% (1/2 predicted teams matched; 0 unresolved)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 2.50 goals | exact-score hit 0.0% (2 matches)</span></div>
+                </div>
+            </div>
+            <div class="phase-section">
+                
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 42.3%</span>
+                            <span class="metric-chip">Surprise: 1.24 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Argentina</div>
+                        <div class="match-score">Pred 1-1 | Actual 3-0</div>
+                        <div class="match-team">Croatia</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Argentina</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.332</span>
+                        <span>P(D): 0.245</span>
+                        <span>P(W): 0.423</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-13</div>
+                        <div>🏁 Predicted to advance: Argentina</div>
+                        <div>➡️ Bracket advances: Argentina</div>
+                        <div>💡 P(loss/draw/win): 0.332/0.245/0.423</div>
+                    </div>
+                </div>
+    
+
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip bad">Advancement: Wrong</span>
+                            <span class="metric-chip">Confidence: 37.5%</span>
+                            <span class="metric-chip">Surprise: 1.47 bits</span>
+                            <span class="metric-chip">Score L1: 2</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">France</div>
+                        <div class="match-score">Pred 1-1 | Actual 2-0</div>
+                        <div class="match-team">Morocco</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Morocco</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.375</span>
+                        <span>P(D): 0.263</span>
+                        <span>P(W): 0.362</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-14</div>
+                        <div>🏁 Predicted to advance: Morocco</div>
+                        <div>➡️ Bracket advances: France</div>
+                        <div>💡 P(loss/draw/win): 0.375/0.263/0.362</div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+        
+        <div id="third_place-2022" class="tab-content ">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Third Place Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">100.0% (1 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">100.0% (1/1 predicted teams matched; 0 unresolved)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 1.00 goals | exact-score hit 0.0% (1 matches)</span></div>
+                </div>
+            </div>
+            <div class="phase-section">
+                
+                <div class="match-card completed-correct">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip good">Result: Correct</span>
+                            <span class="metric-chip good">Advancement: Correct</span>
+                            <span class="metric-chip">Confidence: 41.9%</span>
+                            <span class="metric-chip">Surprise: 1.25 bits</span>
+                            <span class="metric-chip">Score L1: 1</span>
+                            
+                            <span class="metric-chip warn">Outcome vs score model disagree</span>
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Croatia</div>
+                        <div class="match-score">Pred 1-1 | Actual 2-1</div>
+                        <div class="match-team">Morocco</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Croatia</span>
+                        <span>Actual Outcome: Win</span>
+                        <span>P(L): 0.362</span>
+                        <span>P(D): 0.219</span>
+                        <span>P(W): 0.419</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-17</div>
+                        <div>🏁 Predicted to advance: Croatia</div>
+                        <div>➡️ Bracket advances: Croatia</div>
+                        <div>💡 P(loss/draw/win): 0.362/0.219/0.419</div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+        
+        <div id="final-2022" class="tab-content ">
+            <div class="phase-analysis">
+                <div class="phase-analysis-title">Final Analysis</div>
+                <div class="phase-analysis-grid">
+                    <div class="phase-metric"><span class="phase-metric-label">1) Result Accuracy</span><span class="phase-metric-value">0.0% (1 matches)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">2) Teams Moving On Accuracy</span><span class="phase-metric-value">N/A (advancer inference unavailable)</span></div>
+                    <div class="phase-metric"><span class="phase-metric-label">3) Score Closeness</span><span class="phase-metric-value">L1 MAE 3.00 goals | exact-score hit 0.0% (1 matches)</span></div>
+                </div>
+            </div>
+            <div class="phase-section">
+                
+                <div class="match-card completed-wrong">
+                    <div class="match-topline">
+                        <div class="status-pill completed">Completed</div>
+                        <div class="chip-row">
+                            <span class="metric-chip bad">Result: Wrong</span>
+                            <span class="metric-chip warn">Advancement: Unresolved</span>
+                            <span class="metric-chip">Confidence: 45.5%</span>
+                            <span class="metric-chip">Surprise: 2.13 bits</span>
+                            <span class="metric-chip">Score L1: 3</span>
+                            <span class="metric-chip warn">Knockout draw: advancer inferred from next phase</span>
+                            
+                        </div>
+                    </div>
+                    <div class="match-teams">
+                        <div class="match-team">Argentina</div>
+                        <div class="match-score">Pred 2-1 | Actual 3-3</div>
+                        <div class="match-team">France</div>
+                    </div>
+                    <div class="prob-row">
+                        <span>Pred Outcome: Argentina</span>
+                        <span>Actual Outcome: Draw</span>
+                        <span>P(L): 0.316</span>
+                        <span>P(D): 0.229</span>
+                        <span>P(W): 0.455</span>
+                    </div>
+                    <div class="match-footer">
+                        <div>📅 2022-12-18</div>
+                        <div>🏁 Predicted to advance: Argentina</div>
+                        <div>➡️ Bracket advances: Argentina</div>
+                        <div>💡 P(loss/draw/win): 0.316/0.229/0.455</div>
+                    </div>
+                </div>
+    
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        function showTab(tabId, buttonEl) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (buttonEl) buttonEl.classList.add('active');
+        }
+    </script>
+</body>
+</html>

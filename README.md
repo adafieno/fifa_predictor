@@ -120,6 +120,12 @@ python scripts/backtest_historical_world_cups.py --mode loto
 
 # Test specific years and include knockout stages
 python scripts/backtest_historical_world_cups.py --mode rolling --years 2018 2022 --all-stages
+
+# Live tournament nowcasting (online model refit during each tournament)
+python scripts/backtest_historical_world_cups.py --mode loto --nowcast-retrain --nowcast-retrain-every 1
+
+# WC2026-style complete dashboards for all tracked historical World Cups
+python scripts/generate_historical_complete_predictions.py --mode loto --nowcast-retrain
 ```
 
 Artifacts are written to `outputs/historical_backtests/run_<timestamp>_<mode>/`:
