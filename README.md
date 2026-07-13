@@ -104,6 +104,30 @@ python scripts/fetch_wc2026_group_results_feed.py
 python scripts/generate_full_tournament_with_matches.py --current-phase round_of_32
 ```
 
+### Backtest on prior World Cups (generalization check)
+
+Run a historical backtest that writes separate HTML reports per tournament year plus a summary HTML:
+
+```powershell
+python scripts/backtest_historical_world_cups.py --mode rolling
+```
+
+Useful options:
+
+```powershell
+# Leave-one-tournament-out instead of prior-years-only
+python scripts/backtest_historical_world_cups.py --mode loto
+
+# Test specific years and include knockout stages
+python scripts/backtest_historical_world_cups.py --mode rolling --years 2018 2022 --all-stages
+```
+
+Artifacts are written to `outputs/historical_backtests/run_<timestamp>_<mode>/`:
+- `wc_backtest_<year>.html` (one file per year)
+- `wc_backtest_<year>_matches.csv`
+- `wc_backtest_summary.html`
+- `wc_backtest_summary.csv`
+
 Group-phase display mode:
 
 ```powershell
@@ -167,6 +191,7 @@ Core docs:
 - [scripts/run_connectors.py](scripts/run_connectors.py)
 - [scripts/update_goalkeeper_penalty_stats.py](scripts/update_goalkeeper_penalty_stats.py)
 - [scripts/evaluate_wc2026_group_actuals.py](scripts/evaluate_wc2026_group_actuals.py)
+- [scripts/backtest_historical_world_cups.py](scripts/backtest_historical_world_cups.py)
 
 ## Model CLI
 

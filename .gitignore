@@ -60,3 +60,4 @@ mlartifacts/
 # Great Expectations
 .great_expectations/
 uncommitted/
+outputs/
