@@ -529,10 +529,11 @@ def load_knockout_actual_results_from_feed(knockout_feed_df):
     h_col, a_col = _find_knockout_score_columns(knockout_feed_df)
 
     out = {}
+    knockout_rounds = set(PHASE_SEQUENCE[1:]) | {'third_place'}
     if h_col is not None and a_col is not None:
         for _, row in knockout_feed_df.iterrows():
             round_name = str(row.get('round', '')).strip().lower()
-            if round_name not in set(PHASE_SEQUENCE[1:]):
+            if round_name not in knockout_rounds:
                 continue
 
             if not _is_completed_status(row.get('status', '')):
@@ -567,7 +568,7 @@ def load_knockout_actual_results_from_feed(knockout_feed_df):
 
     for _, row in knockout_feed_df.iterrows():
         round_name = str(row.get('round', '')).strip().lower()
-        if round_name not in set(PHASE_SEQUENCE[1:]):
+        if round_name not in knockout_rounds:
             continue
         if not _is_completed_status(row.get('status', '')):
             continue
@@ -1386,6 +1387,8 @@ def build_phase_analysis_metrics(
     r16_results,
     qf_results,
     sf_results,
+    third_result,
+    final_result,
     knockout_feed_df,
     actual_results_lookup_raw,
 ):
@@ -1478,17 +1481,40 @@ def build_phase_analysis_metrics(
             'score_count': len(completed),
         }
 
+    final_phase_rows = [r for r in [third_result, final_result] if r]
+    final_completed = [r for r in final_phase_rows if r.get('actual_winner')]
+    if final_completed:
+        final_hits = sum(1 for r in final_completed if r.get('winner') == r.get('actual_winner'))
+        final_result_acc = final_hits / len(final_completed)
+        final_score_err = []
+        final_exact_hits = 0
+        for r in final_completed:
+            ps1 = int(r.get('pred_score1') if r.get('pred_score1') is not None else r.get('score1', 0))
+            ps2 = int(r.get('pred_score2') if r.get('pred_score2') is not None else r.get('score2', 0))
+            as1 = int(r.get('actual_score1') if r.get('actual_score1') is not None else r.get('score1', 0))
+            as2 = int(r.get('actual_score2') if r.get('actual_score2') is not None else r.get('score2', 0))
+            final_score_err.append(abs(ps1 - as1) + abs(ps2 - as2))
+            if ps1 == as1 and ps2 == as2:
+                final_exact_hits += 1
+        final_score_l1 = float(np.mean(final_score_err)) if final_score_err else None
+        final_score_exact = (final_exact_hits / len(final_completed)) if final_completed else None
+    else:
+        final_result_acc = None
+        final_score_l1 = None
+        final_score_exact = None
+
+    # Final phase is terminal, so advancement-to-next-phase is not defined.
     metrics['final'] = {
         'title': 'Final',
-        'result_accuracy': None,
-        'result_count': 0,
+        'result_accuracy': final_result_acc,
+        'result_count': len(final_completed),
         'advance_accuracy': None,
         'advance_hits': 0,
         'advance_total': 0,
         'advance_known_total': 0,
-        'score_l1': None,
-        'score_exact': None,
-        'score_count': 0,
+        'score_l1': final_score_l1,
+        'score_exact': final_score_exact,
+        'score_count': len(final_completed),
     }
 
     return metrics
@@ -1551,7 +1577,7 @@ def render_tournament_summary_html(phase_metrics, current_phase):
     total_advance_hits = 0
     total_advance_teams = 0
     total_score_l1 = 0.0
-    total_exact_hits = 0.0
+    total_exact_hits = 0
     total_score_matches = 0
 
     best_phase = None
@@ -1590,7 +1616,7 @@ def render_tournament_summary_html(phase_metrics, current_phase):
         else:
             score_text = f"L1 {metric['score_l1']:.2f} | exact {metric['score_exact']:.1%}"
             total_score_l1 += metric['score_l1'] * metric['score_count']
-            total_exact_hits += metric['score_exact'] * metric['score_count']
+            total_exact_hits += int(round(metric['score_exact'] * metric['score_count']))
             total_score_matches += metric['score_count']
 
         rows.append(
@@ -1599,17 +1625,27 @@ def render_tournament_summary_html(phase_metrics, current_phase):
 
     overall_result_text = 'N/A'
     if total_result_matches:
-        overall_result_text = f"{(total_result_hits / total_result_matches):.1%} across {total_result_matches} completed matches"
+        overall_result_pct = (total_result_hits / total_result_matches)
+        overall_result_hits = int(round(total_result_hits))
+        overall_result_text = (
+            f"{overall_result_pct:.1%} ({overall_result_hits}/{total_result_matches}) "
+            f"across {total_result_matches} completed matches"
+        )
 
     overall_advance_text = 'N/A'
     if total_advance_teams:
-        overall_advance_text = f"{(total_advance_hits / total_advance_teams):.1%} across {total_advance_teams} advancement slots"
+        overall_advance_pct = (total_advance_hits / total_advance_teams)
+        overall_advance_text = (
+            f"{overall_advance_pct:.1%} ({total_advance_hits}/{total_advance_teams}) "
+            f"across {total_advance_teams} advancement slots"
+        )
 
     overall_score_text = 'N/A'
     if total_score_matches:
+        overall_exact_pct = (total_exact_hits / total_score_matches)
         overall_score_text = (
             f"L1 MAE {(total_score_l1 / total_score_matches):.2f} goals | "
-            f"exact-score hit {(total_exact_hits / total_score_matches):.1%}"
+            f"exact-score hit {overall_exact_pct:.1%} ({total_exact_hits}/{total_score_matches})"
         )
 
     completed_text = ', '.join(completed_phase_labels) if completed_phase_labels else 'No completed phases yet'
@@ -2554,21 +2590,65 @@ third_pair = knockout_progression['third_place']
 third_left_idx, third_right_idx = int(third_pair[0]), int(third_pair[1])
 third_place_match = (sf_losers[third_left_idx - 1], sf_losers[third_right_idx - 1])
 third_result = simulate_single_knockout_match(service, third_place_match[0], third_place_match[1], 'third_place')
-third_place_winner = third_result['winner']
-_ts1, _ts2 = simulate_score(third_result['win_prob'], third_result['draw_prob'], third_result['loss_prob'], third_place_match[0], third_place_match[1])
-third_result['score1'] = _ts1
-third_result['score2'] = _ts2
+actual_third = None
+if current_phase == 'final':
+    actual_third = get_oriented_knockout_actual('third_place', third_place_match[0], third_place_match[1], knockout_actual_lookup)
+
+_ts1, _ts2 = simulate_score(
+    third_result['win_prob'],
+    third_result['draw_prob'],
+    third_result['loss_prob'],
+    third_place_match[0],
+    third_place_match[1],
+)
+third_result['pred_score1'] = _ts1
+third_result['pred_score2'] = _ts2
+if actual_third is not None:
+    third_result['score1'] = int(actual_third['score1'])
+    third_result['score2'] = int(actual_third['score2'])
+else:
+    third_result['score1'] = _ts1
+    third_result['score2'] = _ts2
+third_result['actual_winner'] = None if actual_third is None else actual_third['winner']
+third_result['actual_status'] = None if actual_third is None else actual_third.get('status', '')
+third_result['actual_score1'] = None if actual_third is None else int(actual_third['score1'])
+third_result['actual_score2'] = None if actual_third is None else int(actual_third['score2'])
+third_result['winner_for_bracket'] = third_result['actual_winner'] if actual_third is not None else third_result['winner']
+
+third_place_winner = third_result['winner_for_bracket']
 print(f"  3rd Place: {third_place_match[0]:20s} vs {third_place_match[1]:20s} -> {third_place_winner} ({third_result['advance_prob']:.1%})")
 
 final_pair = knockout_progression['final']
 final_left_idx, final_right_idx = int(final_pair[0]), int(final_pair[1])
 final_match = (sf_winners[final_left_idx - 1], sf_winners[final_right_idx - 1])
 final_result = simulate_single_knockout_match(service, final_match[0], final_match[1], 'final')
-champion = final_result['winner']
+actual_final = None
+if current_phase == 'final':
+    actual_final = get_oriented_knockout_actual('final', final_match[0], final_match[1], knockout_actual_lookup)
+
+_fs1, _fs2 = simulate_score(
+    final_result['win_prob'],
+    final_result['draw_prob'],
+    final_result['loss_prob'],
+    final_match[0],
+    final_match[1],
+)
+final_result['pred_score1'] = _fs1
+final_result['pred_score2'] = _fs2
+if actual_final is not None:
+    final_result['score1'] = int(actual_final['score1'])
+    final_result['score2'] = int(actual_final['score2'])
+else:
+    final_result['score1'] = _fs1
+    final_result['score2'] = _fs2
+final_result['actual_winner'] = None if actual_final is None else actual_final['winner']
+final_result['actual_status'] = None if actual_final is None else actual_final.get('status', '')
+final_result['actual_score1'] = None if actual_final is None else int(actual_final['score1'])
+final_result['actual_score2'] = None if actual_final is None else int(actual_final['score2'])
+final_result['winner_for_bracket'] = final_result['actual_winner'] if actual_final is not None else final_result['winner']
+
+champion = final_result['winner_for_bracket']
 runner_up = final_match[1] if champion == final_match[0] else final_match[0]
-_fs1, _fs2 = simulate_score(final_result['win_prob'], final_result['draw_prob'], final_result['loss_prob'], final_match[0], final_match[1])
-final_result['score1'] = _fs1
-final_result['score2'] = _fs2
 
 print(f"  FINAL: {final_match[0]:20s} vs {final_match[1]:20s}")
 print(f"\n  🏆 CHAMPION: {champion} ({final_result['advance_prob']:.1%})")
@@ -2616,6 +2696,8 @@ phase_metrics = build_phase_analysis_metrics(
     r16_results=r16_results,
     qf_results=qf_results,
     sf_results=sf_results,
+    third_result=third_result,
+    final_result=final_result,
     knockout_feed_df=knockout_feed_df,
     actual_results_lookup_raw=actual_results_lookup_raw,
 )
@@ -3824,6 +3906,7 @@ html_content += f"""                                <img src="{get_flag_url(orig
                                 <span class="{f_draw_cls}"><strong>Draw:</strong> {final_result['draw_prob']:.1%}</span>
                                 <span class="{f_team2_cls}"><strong>{disp_f2}:</strong> {final_result['loss_prob']:.1%}</span>
                             </div>
+                            <div class="match-explanation">🏁 Predicted result: {disp_f1} {final_result['pred_score1']} &ndash; {final_result['pred_score2']} {disp_f2} (winner: {get_display_name(final_result['winner'])})</div>
                             <div class="winner-indicator">🏆 Champion: {disp_champion} ({final_result['advance_prob']:.1%})</div>
                             <div class="match-explanation" style="font-size: 0.85em; opacity: 0.75;">💡 {final_result['explanation']}</div>
                         </div>
@@ -3873,6 +3956,7 @@ html_content += f"""                                <img src="{get_flag_url(orig
                                 <span class="{t_draw_cls}"><strong>Draw:</strong> {third_result['draw_prob']:.1%}</span>
                                 <span class="{t_team2_cls}"><strong>{disp_t2}:</strong> {third_result['loss_prob']:.1%}</span>
                             </div>
+                            <div class="match-explanation">🏁 Predicted result: {disp_t1} {third_result['pred_score1']} &ndash; {third_result['pred_score2']} {disp_t2} (winner: {get_display_name(third_result['winner'])})</div>
                             <div class="winner-indicator">🥉 Third Place: {disp_third} ({third_result['advance_prob']:.1%})</div>
                             <div class="match-explanation" style="font-size: 0.85em; opacity: 0.75;">💡 {third_result['explanation']}</div>
                         </div>
