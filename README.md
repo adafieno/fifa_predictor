@@ -242,6 +242,19 @@ Generated runtime outputs should not be committed:
 
 The current `.gitignore` already excludes the common generated paths.
 
+## API-Football Access Notes
+
+This project uses API-Football through RapidAPI for live football data ingestion.
+
+References:
+- https://www.api-football.com/
+- https://rapidapi.com/collection/football-soccer-apis
+
+Practical notes:
+- The repo currently uses the API-Football RapidAPI host configured in `.env` / `.env.example`.
+- If you are on a free RapidAPI plan, request limits and availability are plan-dependent.
+- Check the current provider terms before using API responses in production, especially if you intend to redistribute raw data or automate higher-volume polling.
+
 ## Maintenance
 
 When you add or change a public-facing workflow, update the relevant canonical doc first and then link it from this README.

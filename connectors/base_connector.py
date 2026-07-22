@@ -2,6 +2,7 @@
 Base connector class with common functionality for all data sources
 """
 
+import os
 import logging
 import sqlite3
 from datetime import datetime
@@ -16,12 +17,16 @@ from dotenv import load_dotenv
 # Load environment variables
 load_dotenv()
 
+LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO').upper()
+LOGS_PATH = Path(os.getenv('LOGS_PATH', 'logs'))
+LOGS_PATH.mkdir(parents=True, exist_ok=True)
+
 # Configure logging
 logging.basicConfig(
-    level=logging.INFO,
+    level=getattr(logging, LOG_LEVEL, logging.INFO),
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler('logs/connectors.log'),
+        logging.FileHandler(LOGS_PATH / 'connectors.log'),
         logging.StreamHandler()
     ]
 )
@@ -32,10 +37,12 @@ class BaseConnector(ABC):
     
     def __init__(self, name: str, bronze_path: str):
         self.name = name
-        self.bronze_path = Path(bronze_path)
+        bronze_root = Path(os.getenv('BRONZE_DATA_PATH', 'data/bronze'))
+        bronze_leaf = Path(bronze_path).name
+        self.bronze_path = bronze_root / bronze_leaf
         self.bronze_path.mkdir(parents=True, exist_ok=True)
         self.logger = logging.getLogger(f"connector.{name}")
-        self.db_path = Path("data/wc2026.db")
+        self.db_path = Path(os.getenv('SQLITE_DB_PATH', 'data/wc2026.db'))
         
     def log_pipeline_run(self, status: str, rows_processed: int = 0, 
                         error_message: Optional[str] = None):

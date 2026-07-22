@@ -5,6 +5,7 @@ Can be scheduled via Windows Task Scheduler or run manually
 
 import sys
 import logging
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from connectors.worldbank_connector import WorldBankConnector
 from connectors.fbref_connector import FBrefConnector
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=getattr(logging, os.getenv('LOG_LEVEL', 'INFO').upper(), logging.INFO),
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 
